@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Implementations stay internal: each .DI registers them, and tests may see them. -->
+  <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('src'))">
+    <InternalsVisibleTo Include="Qpi.Identity.DI" />
+    <InternalsVisibleTo Include="Qpi.Tenants.DI" />
+    <InternalsVisibleTo Include="Qpi.Permissions.DI" />
+    <InternalsVisibleTo Include="Qpi.Facade.DI" />
+    <InternalsVisibleTo Include="Qpi.Identity.Tests" />
+    <InternalsVisibleTo Include="Qpi.Tenants.Tests" />
+    <InternalsVisibleTo Include="Qpi.Permissions.Tests" />
+    <InternalsVisibleTo Include="Qpi.Facade.Tests" />
+    <InternalsVisibleTo Include="Qpi.Architecture.Tests" />
+    <InternalsVisibleTo Include="Qpi.Tests.Common" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Facade\Qpi.Facade.Controllers\Qpi.Facade.Controllers.csproj" />
+    <ProjectReference Include="..\Facade\Qpi.Facade.DI\Qpi.Facade.DI.csproj" />
+    <ProjectReference Include="..\Identity\Qpi.Identity.DI\Qpi.Identity.DI.csproj" />
+    <ProjectReference Include="..\Tenants\Qpi.Tenants.DI\Qpi.Tenants.DI.csproj" />
+    <ProjectReference Include="..\Permissions\Qpi.Permissions.DI\Qpi.Permissions.DI.csproj" />
+    <ProjectReference Include="..\Qpi.Events\Qpi.Events.csproj" />
+  </ItemGroup>
+
+</Project>

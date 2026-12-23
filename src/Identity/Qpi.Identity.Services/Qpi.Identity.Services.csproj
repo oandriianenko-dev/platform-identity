@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Qpi.Identity.Contracts\Qpi.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Identity.DataAccess\Qpi.Identity.DataAccess.csproj" />
+    <ProjectReference Include="..\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

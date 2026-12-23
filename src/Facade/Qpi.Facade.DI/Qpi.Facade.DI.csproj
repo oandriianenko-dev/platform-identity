@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Qpi.Facade.Contracts\Qpi.Facade.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Facade.Services\Qpi.Facade.Services.csproj" />
+    <ProjectReference Include="..\Qpi.Facade.Controllers\Qpi.Facade.Controllers.csproj" />
+  </ItemGroup>
+
+</Project>

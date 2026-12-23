@@ -1,0 +1,49 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Qpi.Api;
+using Qpi.Events;
+using Qpi.Facade.Controllers.Authorization;
+using Qpi.Facade.DI;
+using Qpi.Identity.DI;
+using Qpi.Permissions.DI;
+using Qpi.Tenants.DI;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Local secrets (signing key, platform admins): git-ignored, never committed. Development only.
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+
+builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services
+    .AddInMemoryEvents()                                   // Qpi.Events: publisher + dispatcher
+    .AddIdentityModule(builder.Configuration)
+    .AddTenantsModule(builder.Configuration)               // also registers its IDomainEventsHandler implementations
+    .AddPermissionsModule(builder.Configuration)           // also registers its IDomainEventsHandler implementations
+    .AddFacade();                                          // Qpi.Facade.DI: facade services + permission authorization
+
+builder.Services.AddControllers()
+    .AddApplicationPart(typeof(HasPermissionAttribute).Assembly);  // controllers live in Qpi.Facade.Controllers
+builder.Services.AddProblemDetails();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.ConfigureOptions<JwtBearerSetup>();
+builder.Services.AddAuthorization(o =>
+    o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());  // [AllowAnonymous] opts out
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.UseRouting();              // route values ({tenantId}) are known from here on
+app.UseAuthentication();       // the user (sub) is known from here on
+app.UseTenantMembership();     // not a member of {tenantId} → 404
+app.UseAuthorization();        // [HasPermission] → 403
+
+app.MapControllers();
+
+app.Run();
+
+public partial class Program;

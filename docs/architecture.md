@@ -144,12 +144,13 @@ builder.Services.AddControllers()
 | `<Module>.DataAccess` | nothing from other modules |
 | `<Module>.Services` | own `.Contracts`, `.DataAccess`, `.Events.Contracts` (to publish). **Nothing from other modules.** |
 | `<Module>.Events` | own `.DataAccess`, `.Contracts` and `.Events.Contracts` (to publish after commit); other modules' `.Events.Contracts` (the events it handles), `Qpi.Events.Contracts` |
-| `<Module>.DI` | all of its own module's projects, `Qpi.Events.Contracts` |
+| `<Module>.DI` | all of its own module's projects, `Qpi.Events.Contracts`, `Qpi.Events` (to register its event handlers) |
 
 - Controllers know only facade interfaces and API models. They never see a module's DTOs, services or DbContext.
 - **Domain modules are isolated:** no module references the Facade, or any project of another module. The only exception is events: a module's `.Events` references the `.Events.Contracts` of the modules whose events it handles (Q19).
 - `.Services` and `.Events` don't reference each other. When the same business logic is needed both from an API call and from an event, it lives in a service, and the handler calls that service through its module's `.Contracts`.
-- An architecture test (for example NetArchTest) fails CI if a rule is broken.
+- Implementations stay `internal`; each `.DI` project can see its module's internals to register them.
+- An architecture test (`tests/Qpi.Architecture.Tests`) checks every project's assembly references against this table and fails CI if a rule is broken.
 
 ## Communication between modules
 

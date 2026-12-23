@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Qpi.Permissions.Contracts\Qpi.Permissions.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Permissions.DataAccess\Qpi.Permissions.DataAccess.csproj" />
+  </ItemGroup>
+
+</Project>

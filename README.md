@@ -70,3 +70,28 @@ Coding & Execution Rules:
 • Strict Scope: Only build what I explicitly ask for. Do not refactor surrounding code, add unrequested abstractions, or build extra error-handling/logging layers unless requested.
 • Concise Output: Skip conversational filler, introductions, and summaries of what you just wrote. Output the minimal working code first. If there are optional next steps, list them in at most 2 short bullets at the very end—do not ask if I want you to do them.
 
+## Running locally
+
+**Prerequisites:** .NET 10 SDK, PostgreSQL on `localhost:5432` (user `postgres`, password `postgres`), and Docker for the tests (Testcontainers).
+
+1. Create `src/Qpi.Api/appsettings.Local.json` (git-ignored) with an RSA signing key and the platform admins:
+
+   ```json
+   {
+     "Jwt": { "SigningKeyPem": "-----BEGIN PRIVATE KEY-----
+...
+-----END PRIVATE KEY-----" },
+     "PlatformAdmins": { "UserIds": [] }
+   }
+   ```
+
+   Generate the key with `openssl genrsa 2048`.
+2. Run the API: `dotnet run --project src/Qpi.Api`. In Development it applies each module's migrations to the `qpi` database at startup.
+3. Run the tests: `dotnet test` (needs Docker running).
+
+**Adding a migration** (one DbContext per module, for example Tenants):
+
+```
+dotnet tool restore
+dotnet ef migrations add <Name> -p src/Tenants/Qpi.Tenants.DataAccess -s src/Qpi.Api -c TenantsDbContext -o Migrations
+```

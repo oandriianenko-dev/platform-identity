@@ -1,0 +1,43 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Qpi.Api/Qpi.Api.csproj" />
+    <Project Path="src/Qpi.Events.Contracts/Qpi.Events.Contracts.csproj" />
+    <Project Path="src/Qpi.Events/Qpi.Events.csproj" />
+  </Folder>
+  <Folder Name="/src/Facade/">
+    <Project Path="src/Facade/Qpi.Facade.Contracts/Qpi.Facade.Contracts.csproj" />
+    <Project Path="src/Facade/Qpi.Facade.Controllers/Qpi.Facade.Controllers.csproj" />
+    <Project Path="src/Facade/Qpi.Facade.DI/Qpi.Facade.DI.csproj" />
+    <Project Path="src/Facade/Qpi.Facade.Services/Qpi.Facade.Services.csproj" />
+  </Folder>
+  <Folder Name="/src/Identity/">
+    <Project Path="src/Identity/Qpi.Identity.Contracts/Qpi.Identity.Contracts.csproj" />
+    <Project Path="src/Identity/Qpi.Identity.DataAccess/Qpi.Identity.DataAccess.csproj" />
+    <Project Path="src/Identity/Qpi.Identity.DI/Qpi.Identity.DI.csproj" />
+    <Project Path="src/Identity/Qpi.Identity.Events.Contracts/Qpi.Identity.Events.Contracts.csproj" />
+    <Project Path="src/Identity/Qpi.Identity.Services/Qpi.Identity.Services.csproj" />
+  </Folder>
+  <Folder Name="/src/Permissions/">
+    <Project Path="src/Permissions/Qpi.Permissions.Contracts/Qpi.Permissions.Contracts.csproj" />
+    <Project Path="src/Permissions/Qpi.Permissions.DataAccess/Qpi.Permissions.DataAccess.csproj" />
+    <Project Path="src/Permissions/Qpi.Permissions.DI/Qpi.Permissions.DI.csproj" />
+    <Project Path="src/Permissions/Qpi.Permissions.Events/Qpi.Permissions.Events.csproj" />
+    <Project Path="src/Permissions/Qpi.Permissions.Services/Qpi.Permissions.Services.csproj" />
+  </Folder>
+  <Folder Name="/src/Tenants/">
+    <Project Path="src/Tenants/Qpi.Tenants.Contracts/Qpi.Tenants.Contracts.csproj" />
+    <Project Path="src/Tenants/Qpi.Tenants.DataAccess/Qpi.Tenants.DataAccess.csproj" />
+    <Project Path="src/Tenants/Qpi.Tenants.DI/Qpi.Tenants.DI.csproj" />
+    <Project Path="src/Tenants/Qpi.Tenants.Events.Contracts/Qpi.Tenants.Events.Contracts.csproj" />
+    <Project Path="src/Tenants/Qpi.Tenants.Events/Qpi.Tenants.Events.csproj" />
+    <Project Path="src/Tenants/Qpi.Tenants.Services/Qpi.Tenants.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Qpi.Architecture.Tests/Qpi.Architecture.Tests.csproj" />
+    <Project Path="tests/Qpi.Facade.Tests/Qpi.Facade.Tests.csproj" />
+    <Project Path="tests/Qpi.Identity.Tests/Qpi.Identity.Tests.csproj" />
+    <Project Path="tests/Qpi.Permissions.Tests/Qpi.Permissions.Tests.csproj" />
+    <Project Path="tests/Qpi.Tenants.Tests/Qpi.Tenants.Tests.csproj" />
+    <Project Path="tests/Qpi.Tests.Common/Qpi.Tests.Common.csproj" />
+  </Folder>
+</Solution>

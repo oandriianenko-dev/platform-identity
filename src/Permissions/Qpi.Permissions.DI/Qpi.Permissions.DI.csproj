@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Qpi.Permissions.Contracts\Qpi.Permissions.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Permissions.DataAccess\Qpi.Permissions.DataAccess.csproj" />
+    <ProjectReference Include="..\Qpi.Permissions.Services\Qpi.Permissions.Services.csproj" />
+    <ProjectReference Include="..\Qpi.Permissions.Events\Qpi.Permissions.Events.csproj" />
+    <ProjectReference Include="..\..\Qpi.Events.Contracts\Qpi.Events.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Events\Qpi.Events.csproj" />
+  </ItemGroup>
+
+</Project>

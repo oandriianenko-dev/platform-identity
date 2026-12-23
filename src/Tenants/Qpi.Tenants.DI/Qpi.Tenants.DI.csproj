@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Qpi.Tenants.Contracts\Qpi.Tenants.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Tenants.DataAccess\Qpi.Tenants.DataAccess.csproj" />
+    <ProjectReference Include="..\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Tenants.Services\Qpi.Tenants.Services.csproj" />
+    <ProjectReference Include="..\Qpi.Tenants.Events\Qpi.Tenants.Events.csproj" />
+    <ProjectReference Include="..\..\Qpi.Events.Contracts\Qpi.Events.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Events\Qpi.Events.csproj" />
+  </ItemGroup>
+
+</Project>
