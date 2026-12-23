@@ -9,6 +9,7 @@ using Qpi.Facade.DI;
 using Qpi.Identity.DI;
 using Qpi.Permissions.DI;
 using Qpi.Tenants.DI;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,7 @@ builder.Services
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(HasPermissionAttribute).Assembly);  // controllers live in Qpi.Facade.Controllers
 builder.Services.AddProblemDetails();
+builder.Services.AddQpiOpenApi();                          // API docs from XML comments, see OpenApiSetup
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 builder.Services.ConfigureOptions<JwtBearerSetup>();
@@ -62,6 +64,13 @@ app.UseTenantMembership();     // not a member of {tenantId} → 404
 app.UseAuthorization();        // [HasPermission] → 403
 
 app.MapControllers();
+
+// API docs: the OpenAPI document and its UI (/docs). Not served in Production.
+if (!app.Environment.IsProduction())
+{
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference("/docs", o => o.WithTitle("platform-identity API")).AllowAnonymous();
+}
 
 app.Run();
 

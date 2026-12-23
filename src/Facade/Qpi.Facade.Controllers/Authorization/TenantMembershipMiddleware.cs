@@ -6,6 +6,7 @@ using Qpi.Facade.Contracts;
 
 namespace Qpi.Facade.Controllers.Authorization;
 
+/// <summary>The route convention for tenant-scoped endpoints.</summary>
 public static class TenantRoute
 {
     /// <summary>
@@ -43,6 +44,7 @@ internal sealed class TenantMembershipMiddleware(RequestDelegate next)
     }
 }
 
+/// <summary>Adds the tenant membership middleware to the pipeline.</summary>
 public static class TenantMembershipMiddlewareExtensions
 {
     /// <summary>Add between <c>UseAuthentication()</c> and <c>UseAuthorization()</c>.</summary>

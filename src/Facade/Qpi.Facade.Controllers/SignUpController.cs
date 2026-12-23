@@ -13,11 +13,26 @@ public static class RateLimitPolicies
     public const string SignUp = "sign-up";
 }
 
+/// <summary>Self-service sign-up (F-001).</summary>
+/// <param name="accounts">Account use cases.</param>
 [ApiController, Route("api/v1/auth")]
+[Consumes("application/json")]
 public sealed class SignUpController(IAccountFacade accounts) : ControllerBase
 {
-    /// <summary>F-001. <c>201 { userId }</c>; the SPA then calls <c>POST /login</c>.</summary>
+    /// <summary>Sign up with an email, a password and the name of your first tenant.</summary>
+    /// <remarks>
+    /// Creates the user. Their tenant is created a moment later, and they become its <c>quorum:admin</c>.
+    /// Sign-up doesn't log in: call <c>POST /api/v1/auth/login</c> afterwards.
+    /// </remarks>
+    /// <param name="request">The sign-up form.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <response code="201">The user was created.</response>
+    /// <response code="400">The email, password or tenant name breaks a rule. <c>errors</c> lists every broken rule per field.</response>
+    /// <response code="409">The email is already registered, or another tenant already has this name's slug.</response>
     [HttpPost("sign-up"), AllowAnonymous, EnableRateLimiting(RateLimitPolicies.SignUp)]
+    [ProducesResponseType<SignUpResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> SignUp(SignUpRequest request, CancellationToken ct)
     {
         try

@@ -70,6 +70,16 @@ Coding & Execution Rules:
 • Strict Scope: Only build what I explicitly ask for. Do not refactor surrounding code, add unrequested abstractions, or build extra error-handling/logging layers unless requested.
 • Concise Output: Skip conversational filler, introductions, and summaries of what you just wrote. Output the minimal working code first. If there are optional next steps, list them in at most 2 short bullets at the very end—do not ask if I want you to do them.
 
+## API documentation
+
+**The API documentation must be created and kept up to date with every change to the API.** It's generated from the code, so documenting the code is documenting the API:
+
+- **See it:** run the API and open **`/docs`** (for example `http://localhost:5100/docs`) for the interactive reference, or `/openapi/v1.json` for the raw OpenAPI document. Both are served in every environment except Production.
+- **Every endpoint** (controllers in `Qpi.Facade.Controllers`) has XML doc comments: `<summary>`, `<remarks>` where useful, `<param>` for each parameter, and one `<response code="...">` for each status code it can return, plus a matching `[ProducesResponseType]`.
+- **Every DTO and property** (`Qpi.Facade.Contracts`) has a `<summary>` and a `<param>` per property, including its rules (lengths, allowed values) and when it can be `null`.
+- **Every error** an endpoint returns is listed with its status code and what causes it. Responses that come from the pipeline (`401` no token, `404` not a member of `{tenantId}`, `403` missing permission, `429` rate limit) are added automatically by `src/Qpi.Api/OpenApiSetup.cs`.
+- **It's enforced:** the two facade projects build with `GenerateDocumentationFile`, so an undocumented public type or member fails the build, and `ApiDocsTests` fail if any operation, response, parameter or DTO property in the generated document has no description.
+
 ## Running locally
 
 **Prerequisites:** .NET 10 SDK, PostgreSQL on `localhost:5432` (user `postgres`, password `postgres`), and Docker for the tests (Testcontainers).

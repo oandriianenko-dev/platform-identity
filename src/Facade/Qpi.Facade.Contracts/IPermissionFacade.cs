@@ -15,6 +15,7 @@ public interface IPermissionFacade
     /// <summary>The tenant-wide permissions a role can contain.</summary>
     Task<IReadOnlyList<PermissionResponse>> GetPermissionCatalogueAsync(CancellationToken ct);
 
+    /// <summary>The tenant's roles with their permissions.</summary>
     Task<IReadOnlyList<RoleResponse>> GetRolesAsync(Guid tenantId, CancellationToken ct);
 
     /// <exception cref="InvalidRoleException">Bad name or permission codes.</exception>
