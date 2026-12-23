@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Qpi.Identity.Contracts\Qpi.Identity.Contracts.csproj" />
     <ProjectReference Include="..\Qpi.Identity.DataAccess\Qpi.Identity.DataAccess.csproj" />
     <ProjectReference Include="..\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
