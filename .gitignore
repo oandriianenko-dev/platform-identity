@@ -1,0 +1,9 @@
+# Local secrets (signing key etc.), never committed
+appsettings.Local.json
+**/appsettings.Local.json
+
+# .NET build output
+bin/
+obj/
+*.user
+.vs/

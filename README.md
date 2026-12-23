@@ -1,6 +1,6 @@
 # platform-identity
 
-The company platform's sign-in and tenant service. Every product, Quorum included, redirects here to log in and checks tenant access here.
+The company platform's sign-in and tenant service. Every product, Quorum included, signs users in through its API and asks it whether a user may act in a tenant.
 
 ## Part of the Quorum ecosystem
 
@@ -10,7 +10,7 @@ This repo is one of 10 repos that together make up **Quorum**, a multi-tenant qu
 
 | Repo | Group | Role |
 |---|---|---|
-| `platform-identity` **← this repo** | Platform | Sign-in pages, OIDC token server, tenants, memberships, subscriptions (.NET, PostgreSQL) |
+| `platform-identity` **← this repo** | Platform | Sign-in API (JWT access and refresh tokens), tenants, memberships, roles and permissions (.NET, PostgreSQL) |
 | `platform-portal` | Platform | App launcher with product tiles, tenant administration (Angular) |
 | `quorum-builder` | Quorum | Folders, draft questionnaires with nested blocks, publishing versions (.NET, PostgreSQL) |
 | `quorum-app` | Quorum | Staff web app: builder, distribution, results (Angular) |
@@ -24,23 +24,24 @@ This repo is one of 10 repos that together make up **Quorum**, a multi-tenant qu
 **Rules every repo follows:**
 - A service never reads another service's database. It calls that service's API, or keeps its own copy built from events.
 - Services talk asynchronously through RabbitMQ events (`platform.events`, `quorum.events`). Schemas live in `quorum-contracts`. A contract change lands there first.
-- The tenant (`tenant_id`) always comes from the access token issued by `platform-identity`, never from the request.
+- The tenant always comes from the `{tenantId}` route parameter of tenant-scoped endpoints (`/api/v1/tenants/{tenantId}/...`), never from the request body or query string. The access token issued by `platform-identity` identifies only the user, and every request checks that the user is a member of that tenant and has the required permission.
 - Every service is one Docker image, configured through environment variables, that runs the same locally (`quorum-infra/compose`), on ECS and on EKS.
 - Repos are expected to be checked out side by side in one parent folder, so relative links like `../quorum-contracts/` work.
 
 ## What it does
 
-- Hosts the company's **custom sign-in pages**: login, registration, password reset, choosing a tenant.
-- **Issues access tokens** (OpenID Connect) that carry the user's tenant and roles. Every other service trusts these tokens.
-- Manages **tenants, members, roles, product subscriptions and tenant settings**.
-- Tells other services when a tenant or subscription changes.
+- A **REST API** for sign-up, login, logout and token refresh. It has no pages of its own; the SPA renders every form.
+- Issues **RS256-signed access tokens** that identify only the user. Other services validate them with the published JWKS.
+- Manages **tenants, memberships, roles and each tenant's permission matrix**, and answers "what can this user do in this tenant?" on every request.
+- Tells other services when a tenant changes.
 
 ## Intended technologies
 
 | Concern | Technology |
 |---|---|
 | Runtime | .NET 10, ASP.NET Core |
-| Users and sign-in | ASP.NET Core Identity, OpenIddict |
+| Users and sign-in | ASP.NET Core Identity (API-only), JWT (RS256), refresh tokens |
+| Data access | Entity Framework Core |
 | Database | PostgreSQL |
 | Messaging | RabbitMQ |
 | Cache | Redis |
@@ -48,17 +49,24 @@ This repo is one of 10 repos that together make up **Quorum**, a multi-tenant qu
 
 ## Why PostgreSQL (SQL)
 
-- **The data is relational by nature.** Users, tenants, memberships and subscriptions all reference each other, and foreign keys keep them consistent.
+- **The data is relational by nature.** Users, tenants, memberships and roles all reference each other, and foreign keys keep them consistent.
 - **Strict uniqueness rules:** one account per email, one membership per user and tenant. The database enforces these with constraints.
-- **Changes must succeed or fail together.** Registration creates a user, a tenant and a membership at once, which needs a transaction.
+- **Changes must succeed or fail together.** Each module commits its own data in one transaction (for example, a user with their credentials, or a tenant with its first membership). Steps that span modules are chained through events.
 - **The schema is stable.** Security data benefits from a strict schema and gains nothing from a flexible one.
 
 ## Why RabbitMQ (queue)
 
-- Other services keep their own copy of tenant status and subscriptions. When a tenant is suspended, deleted or changes plan, Identity **publishes an event**, and each service reacts on its own.
+- Other services keep their own copy of tenant data. When a tenant changes or is deleted, Identity **publishes an event**, and each service reacts on its own.
 - Identity doesn't need to know who listens, and a service that's down catches up from its queue when it comes back.
 
 ## Why Redis (cache)
 
 - **Rate limiting** of login attempts, shared across all instances of the service.
 - **Caching** frequent lookups, such as tenant access checks requested by other services.
+
+
+Coding & Execution Rules:
+• No Clarifying Questions: Never ask questions before writing code. If requirements are ambiguous, make the simplest, most standard assumption, state it in one bullet point at the top, and immediately output the code.
+• Strict Scope: Only build what I explicitly ask for. Do not refactor surrounding code, add unrequested abstractions, or build extra error-handling/logging layers unless requested.
+• Concise Output: Skip conversational filler, introductions, and summaries of what you just wrote. Output the minimal working code first. If there are optional next steps, list them in at most 2 short bullets at the very end—do not ask if I want you to do them.
+
