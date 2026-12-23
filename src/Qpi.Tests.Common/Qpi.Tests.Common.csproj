@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Qpi.Api\Qpi.Api.csproj" />
+    <ProjectReference Include="..\Qpi.Api\Qpi.Api.csproj" />
   </ItemGroup>
 
 </Project>

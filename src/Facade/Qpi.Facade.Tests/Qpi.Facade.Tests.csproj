@@ -20,10 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Qpi.Tests.Common\Qpi.Tests.Common.csproj" />
-    <ProjectReference Include="..\..\src\Facade\Qpi.Facade.Contracts\Qpi.Facade.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\Facade\Qpi.Facade.Services\Qpi.Facade.Services.csproj" />
-    <ProjectReference Include="..\..\src\Facade\Qpi.Facade.Controllers\Qpi.Facade.Controllers.csproj" />
+    <ProjectReference Include="..\..\Qpi.Tests.Common\Qpi.Tests.Common.csproj" />
+    <ProjectReference Include="..\Qpi.Facade.Contracts\Qpi.Facade.Contracts.csproj" />
+    <ProjectReference Include="..\Qpi.Facade.Services\Qpi.Facade.Services.csproj" />
+    <ProjectReference Include="..\Qpi.Facade.Controllers\Qpi.Facade.Controllers.csproj" />
   </ItemGroup>
 
 </Project>

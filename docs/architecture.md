@@ -88,30 +88,34 @@ platform-identity/
 │   │   ├── Qpi.Facade.Contracts/        IAccountFacade, ITenantFacade, IPermissionFacade; request/response models; PermissionCodes
 │   │   ├── Qpi.Facade.Services/         facade implementations
 │   │   ├── Qpi.Facade.Controllers/      controllers, [HasPermission], authorization handler
-│   │   └── Qpi.Facade.DI/               AddFacade()
+│   │   ├── Qpi.Facade.DI/               AddFacade()
+│   │   └── Qpi.Facade.Tests/            pipeline tests (membership middleware, permissions)
 │   ├── Identity/
 │   │   ├── Qpi.Identity.Contracts/
 │   │   ├── Qpi.Identity.Services/
 │   │   ├── Qpi.Identity.DataAccess/
 │   │   ├── Qpi.Identity.Events.Contracts/   UserRegistered
-│   │   └── Qpi.Identity.DI/                 (no .Events: Identity handles no events)
+│   │   ├── Qpi.Identity.DI/                 (no .Events: Identity handles no events)
+│   │   └── Qpi.Identity.Tests/
 │   ├── Tenants/
 │   │   ├── Qpi.Tenants.Contracts/
 │   │   ├── Qpi.Tenants.Services/
 │   │   ├── Qpi.Tenants.DataAccess/
 │   │   ├── Qpi.Tenants.Events.Contracts/    TenantCreated, TenantDeleted, MemberRemoved
 │   │   ├── Qpi.Tenants.Events/              handles UserRegistered
-│   │   └── Qpi.Tenants.DI/
+│   │   ├── Qpi.Tenants.DI/
+│   │   └── Qpi.Tenants.Tests/
 │   ├── Permissions/
 │   │   ├── Qpi.Permissions.Contracts/
 │   │   ├── Qpi.Permissions.Services/
 │   │   ├── Qpi.Permissions.DataAccess/
 │   │   ├── Qpi.Permissions.Events/          handles TenantCreated, TenantDeleted, MemberRemoved
-│   │   └── Qpi.Permissions.DI/              (no .Events.Contracts: publishes nothing)
+│   │   ├── Qpi.Permissions.DI/              (no .Events.Contracts: publishes nothing)
+│   │   └── Qpi.Permissions.Tests/
 │   ├── Qpi.Events.Contracts/
-│   └── Qpi.Events/
-└── tests/
-    └── Qpi.<Module>.Tests/              one test project per module (Testcontainers Postgres)
+│   ├── Qpi.Events/
+│   ├── Qpi.Tests.Common/                Testcontainers Postgres, API factory, test JWTs
+│   └── Qpi.Architecture.Tests/          checks the dependency rules below
 ```
 
 The `Qpi.` prefix is **Proposed**.
@@ -150,7 +154,7 @@ builder.Services.AddControllers()
 - **Domain modules are isolated:** no module references the Facade, or any project of another module. The only exception is events: a module's `.Events` references the `.Events.Contracts` of the modules whose events it handles (Q19).
 - `.Services` and `.Events` don't reference each other. When the same business logic is needed both from an API call and from an event, it lives in a service, and the handler calls that service through its module's `.Contracts`.
 - Implementations stay `internal`; each `.DI` project can see its module's internals to register them.
-- An architecture test (`tests/Qpi.Architecture.Tests`) checks every project's assembly references against this table and fails CI if a rule is broken.
+- An architecture test (`src/Qpi.Architecture.Tests`) checks every project's assembly references against this table and fails CI if a rule is broken.
 
 ## Communication between modules
 
@@ -229,11 +233,11 @@ public interface IAccountFacade
 }
 
 // Qpi.Facade.Services
-internal sealed class AccountFacade(ITenantService tenants, ISignUpService signUp) : IAccountFacade
+internal sealed class AccountFacade(ITenantNameService tenantNames, ISignUpService signUp) : IAccountFacade
 {
     public async Task<SignUpResponse> SignUpAsync(SignUpRequest request, CancellationToken ct)
     {
-        if (!await tenants.IsNameAvailableAsync(request.TenantName, ct))      // Tenants checks the name's slug
+        if (!await tenantNames.IsNameAvailableAsync(request.TenantName, ct))      // Tenants checks the name's slug
             throw new TenantNameTakenException(request.TenantName);
 
         var result = await signUp.SignUpAsync(

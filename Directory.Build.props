@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <!-- Implementations stay internal: each .DI registers them, and tests may see them. -->
-  <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('src'))">
+  <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests')) And '$(MSBuildProjectName)' != 'Qpi.Tests.Common'">
     <InternalsVisibleTo Include="Qpi.Identity.DI" />
     <InternalsVisibleTo Include="Qpi.Tenants.DI" />
     <InternalsVisibleTo Include="Qpi.Permissions.DI" />

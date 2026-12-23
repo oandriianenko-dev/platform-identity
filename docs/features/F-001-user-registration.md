@@ -101,7 +101,7 @@ The response can't include a `tenantId`: the tenant is created later, by F-004's
 POST /api/v1/auth/sign-up
  └─ SignUpController (Qpi.Facade.Controllers)
      └─ IAccountFacade.SignUpAsync (Qpi.Facade.Services)
-         ├─ ITenantService: is the tenant name (its slug) available?  → 409 if taken (F-004)
+         ├─ ITenantNameService: is the tenant name (its slug) available?  → 409 if taken (F-004)
          │  maps SignUpRequest → SignUpParameters
          └─ ISignUpService (Qpi.Identity.Services)
               1. validate email and password, hash the password (outside any transaction)
