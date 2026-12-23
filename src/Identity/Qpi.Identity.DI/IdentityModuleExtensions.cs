@@ -32,6 +32,11 @@ public static class IdentityModuleExtensions
                 o.Password.RequiredUniqueChars = 1;
                 o.User.RequireUniqueEmail = true;
                 o.User.AllowedUserNameCharacters = string.Empty;  // UserName is the email; the email rules apply instead
+
+                // F-002: the same values LockoutRules applies with the one-hour reset window around them.
+                o.Lockout.AllowedForNewUsers = true;
+                o.Lockout.MaxFailedAccessAttempts = LockoutRules.MaxFailedAttempts;
+                o.Lockout.DefaultLockoutTimeSpan = LockoutRules.LockoutDuration;
             })
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
         services.Configure<PasswordHasherOptions>(o => o.IterationCount = PasswordPolicy.HashIterations);
@@ -42,6 +47,13 @@ public static class IdentityModuleExtensions
 
         services.AddScoped<ISignUpService, SignUpService>();
         services.AddScoped<IUserDirectory, UserDirectory>();
+
+        // F-002: login, logout, access tokens and the JWKS. The key is read on first use, so test hosts can override it.
+        services.AddOptions<JwtOptions>().BindConfiguration(JwtOptions.Section);
+        services.AddSingleton<SigningKey>();
+        services.AddSingleton<ISigningKeys>(sp => sp.GetRequiredService<SigningKey>());
+        services.AddSingleton<AccessTokenIssuer>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }

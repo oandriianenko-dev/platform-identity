@@ -15,6 +15,9 @@ public sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbCon
 {
     public const string Schema = "identity";
 
+    /// <summary><c>identity.refresh_tokens</c> (F-002 issues and revokes, F-003 rotates).</summary>
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     public static void Configure(DbContextOptionsBuilder builder, string connectionString) =>
         builder
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", Schema))

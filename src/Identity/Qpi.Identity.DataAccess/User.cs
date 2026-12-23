@@ -9,4 +9,7 @@ public sealed class User : IdentityUser<Guid>
     public const int EmailMaxLength = 254;
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Time of the most recent failed login (F-002 lockout window). Reset on a successful login.</summary>
+    public DateTimeOffset? LastFailedAt { get; set; }
 }
