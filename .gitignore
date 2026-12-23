@@ -10,3 +10,6 @@ obj/
 
 # Test results
 TestResults/
+
+# Agent worktrees
+.claude/worktrees/
