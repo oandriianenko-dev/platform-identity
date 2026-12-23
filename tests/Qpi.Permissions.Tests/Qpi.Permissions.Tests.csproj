@@ -25,6 +25,9 @@
     <ProjectReference Include="..\..\src\Permissions\Qpi.Permissions.DataAccess\Qpi.Permissions.DataAccess.csproj" />
     <ProjectReference Include="..\..\src\Permissions\Qpi.Permissions.Services\Qpi.Permissions.Services.csproj" />
     <ProjectReference Include="..\..\src\Permissions\Qpi.Permissions.Events\Qpi.Permissions.Events.csproj" />
+    <!-- IMembershipService is faked: membership belongs to Tenants (F-004). -->
+    <ProjectReference Include="..\..\src\Tenants\Qpi.Tenants.Contracts\Qpi.Tenants.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Tenants\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

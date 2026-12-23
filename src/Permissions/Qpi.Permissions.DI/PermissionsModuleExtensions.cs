@@ -3,7 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Qpi.Events;
+using Qpi.Permissions.Contracts;
 using Qpi.Permissions.DataAccess;
+using Qpi.Permissions.Services;
 
 namespace Qpi.Permissions.DI;
 
@@ -19,6 +21,11 @@ public static class PermissionsModuleExtensions
         services.AddDomainEventHandlers(typeof(Qpi.Permissions.Events.AssemblyMarker).Assembly);
 
         // Feature services are registered below (F-005).
+        services.AddOptions<PlatformAdminsOptions>().BindConfiguration(PlatformAdminsOptions.Section);
+        services.AddScoped<IPermissionCatalogueService, PermissionCatalogueService>();
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IAdminGuardService, AdminGuardService>();
 
         return services;
     }

@@ -8,6 +8,11 @@ public sealed class PermissionsDbContext(DbContextOptions<PermissionsDbContext> 
 {
     public const string Schema = "permissions";
 
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<MemberRole> MemberRoles => Set<MemberRole>();
+
     public static void Configure(DbContextOptionsBuilder builder, string connectionString) =>
         builder
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", Schema))
