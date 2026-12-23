@@ -3,7 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Qpi.Events;
+using Qpi.Tenants.Contracts;
 using Qpi.Tenants.DataAccess;
+using Qpi.Tenants.Services;
 
 namespace Qpi.Tenants.DI;
 
@@ -19,6 +21,10 @@ public static class TenantsModuleExtensions
         services.AddDomainEventHandlers(typeof(Qpi.Tenants.Events.AssemblyMarker).Assembly);
 
         // Feature services are registered below (F-004).
+        services.AddScoped<ITenantNameService, TenantNameService>();
+        services.AddScoped<IMembershipService, MembershipService>();
+        services.AddScoped<ITenantService, TenantService>();
+        services.AddScoped<ITenantMembersService, TenantMembersService>();
 
         return services;
     }
