@@ -13,6 +13,7 @@ public static class FacadeExtensions
     {
         services.AddScoped<ITenantFacade, TenantFacade>();
         services.AddScoped<IPermissionFacade, PermissionFacade>();
+        services.AddScoped<IAccountFacade, AccountFacade>();
 
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
