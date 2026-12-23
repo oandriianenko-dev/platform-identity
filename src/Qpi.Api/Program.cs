@@ -1,7 +1,9 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Qpi.Api;
 using Qpi.Events;
+using Qpi.Facade.Controllers;
 using Qpi.Facade.Controllers.Authorization;
 using Qpi.Facade.DI;
 using Qpi.Identity.DI;
@@ -32,12 +34,29 @@ builder.Services.ConfigureOptions<JwtBearerSetup>();
 builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());  // [AllowAnonymous] opts out
 
+// Sign-up per client IP, in memory (F-001; Redis-backed later, architecture Q8). Read per request, so test hosts can override it.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(RateLimitPolicies.SignUp, http =>
+    {
+        var config = http.RequestServices.GetRequiredService<IConfiguration>().GetSection("RateLimiting:SignUp");
+        return RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = config.GetValue("PermitLimit", 10),
+            Window = TimeSpan.FromSeconds(config.GetValue("WindowSeconds", 600)),
+            QueueLimit = 0,
+        });
+    });
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.UseRouting();              // route values ({tenantId}) are known from here on
+app.UseRateLimiter();          // [EnableRateLimiting] → 429
 app.UseAuthentication();       // the user (sub) is known from here on
 app.UseTenantMembership();     // not a member of {tenantId} → 404
 app.UseAuthorization();        // [HasPermission] → 403

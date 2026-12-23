@@ -1,8 +1,12 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Qpi.Identity.Contracts;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.Services;
 
 namespace Qpi.Identity.DI;
 
@@ -16,6 +20,28 @@ public static class IdentityModuleExtensions
         services.AddHostedService<IdentityMigrator>();
 
         // Feature services are registered below (F-001, F-002, F-003).
+
+        // F-001: ASP.NET Core Identity in API-only mode (architecture Q5), with the spec's password policy.
+        services.AddIdentityCore<User>(o =>
+            {
+                o.Password.RequiredLength = PasswordPolicy.MinLength;
+                o.Password.RequireDigit = false;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Password.RequiredUniqueChars = 1;
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters = string.Empty;  // UserName is the email; the email rules apply instead
+            })
+            .AddEntityFrameworkStores<IdentityModuleDbContext>();
+        services.Configure<PasswordHasherOptions>(o => o.IterationCount = PasswordPolicy.HashIterations);
+        services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<User>, NfkcPasswordHasher>());
+        services.Replace(ServiceDescriptor.Scoped<ILookupNormalizer, EmailLookupNormalizer>());
+        services.RemoveAll<IPasswordValidator<User>>();
+        services.AddScoped<IPasswordValidator<User>, PasswordPolicyValidator>();
+
+        services.AddScoped<ISignUpService, SignUpService>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         return services;
     }
