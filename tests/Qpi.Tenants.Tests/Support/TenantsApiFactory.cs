@@ -106,6 +106,15 @@ public sealed class FakePermissionFacade : IPermissionFacade
     public Task<bool> HasPlatformPermissionAsync(Guid userId, string permissionCode, CancellationToken ct) =>
         Task.FromResult(_platformAdmins.ContainsKey(userId)
             && PermissionCodes.All.Any(p => p.Code == permissionCode && p.Scope == PermissionScope.Platform));
+
+    // Role management (F-005) isn't exercised by tenant tests.
+    public Task<MyPermissionsResponse> GetMyPermissionsAsync(Guid userId, Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
+    public Task<IReadOnlyList<PermissionResponse>> GetPermissionCatalogueAsync(CancellationToken ct) => throw new NotSupportedException();
+    public Task<IReadOnlyList<RoleResponse>> GetRolesAsync(Guid tenantId, CancellationToken ct) => throw new NotSupportedException();
+    public Task<RoleResponse> CreateRoleAsync(Guid tenantId, RoleRequest request, CancellationToken ct) => throw new NotSupportedException();
+    public Task<RoleResponse> UpdateRoleAsync(Guid tenantId, Guid roleId, RoleRequest request, CancellationToken ct) => throw new NotSupportedException();
+    public Task DeleteRoleAsync(Guid tenantId, Guid roleId, CancellationToken ct) => throw new NotSupportedException();
+    public Task AssignRoleAsync(Guid tenantId, Guid userId, AssignRoleRequest request, CancellationToken ct) => throw new NotSupportedException();
 }
 
 /// <summary>Stands in for Identity's user lookups (F-001).</summary>
