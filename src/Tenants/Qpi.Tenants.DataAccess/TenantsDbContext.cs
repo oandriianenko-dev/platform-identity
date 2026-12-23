@@ -8,6 +8,10 @@ public sealed class TenantsDbContext(DbContextOptions<TenantsDbContext> options)
 {
     public const string Schema = "tenants";
 
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<Membership> Memberships => Set<Membership>();
+
     public static void Configure(DbContextOptionsBuilder builder, string connectionString) =>
         builder
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", Schema))
