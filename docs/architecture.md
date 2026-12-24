@@ -357,7 +357,7 @@ The database schema is changed by one thing only: **`Qpi.MigrationsRunner`**, a 
 - **Locally:** `dotnet run --project src/Qpi.MigrationsRunner`, then start the API. Run it again after pulling new migrations.
 - **In a deployment:** a one-off task (ECS task, Kubernetes Job) that runs before the new API version starts.
 - **In tests:** `QpiApiFactory` calls the same `DatabaseSetup.RunAsync` for each test database before the API starts, so tests use exactly what deployments use.
-- **Adding a migration** (one DbContext per module): `dotnet ef migrations add <Name> -p src/Qpi.<Module>/Qpi.<Module>.DataAccess -s src/Qpi.Api -c <Context> -o Migrations`, where `<Context>` is `IdentityModuleDbContext`, `TenantsDbContext` or `PermissionsDbContext`. `dotnet ef` uses the design-time factory in the module's `Design/` folder.
+- **Adding a migration** (one DbContext per module; `dotnet ef` is a local tool, so run `dotnet tool restore` once after cloning): `dotnet ef migrations add <Name> -p src/Qpi.<Module>/Qpi.<Module>.DataAccess -s src/Qpi.Api -c <Context> -o Migrations`, where `<Context>` is `IdentityModuleDbContext`, `TenantsDbContext` or `PermissionsDbContext`. `dotnet ef` uses the design-time factory in the module's `Design/` folder.
 - **Adding seed data:** a seeding step lives with the code that owns the data (as the catalogue sync lives in the facade), is exposed from that project's `.DI`, is idempotent, and is called from `DatabaseSetup` after the migrations.
 
 ## Testing
