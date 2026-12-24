@@ -3,9 +3,10 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Identity.Contracts;
+using Qpi.Identity.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Integration;
 
 public sealed class UserDirectoryTests(PostgresFixture postgres)
 {

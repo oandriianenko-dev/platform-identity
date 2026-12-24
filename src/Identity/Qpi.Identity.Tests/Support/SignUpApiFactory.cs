@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -10,10 +9,11 @@ using Qpi.Events.Contracts;
 using Qpi.Identity.DataAccess;
 using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Events.Contracts;
+using Qpi.Identity.Tests.Fakes;
 using Qpi.Tenants.Contracts;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Support;
 
 /// <summary>
 /// The real API with a fake <see cref="ITenantNameService"/> (F-004 implements the real one),
@@ -55,18 +55,5 @@ internal sealed class SignUpApiFactory(PostgresFixture postgres, int signUpPermi
             factory.FailSaves
                 ? throw new DbUpdateException("Simulated database failure.")
                 : ValueTask.FromResult(result);
-    }
-}
-
-internal sealed class UserRegisteredRecorder : IEventHandler<UserRegistered>
-{
-    private readonly ConcurrentQueue<UserRegistered> _events = new();
-
-    public IReadOnlyList<UserRegistered> Events => [.. _events];
-
-    public Task HandleAsync(UserRegistered @event, CancellationToken ct)
-    {
-        _events.Enqueue(@event);
-        return Task.CompletedTask;
     }
 }

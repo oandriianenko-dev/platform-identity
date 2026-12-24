@@ -7,9 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Qpi.Identity.DataAccess;
 using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Integration;
 
 /// <summary>F-003 test plan (rotation, reuse detection, expiry, logout, concurrency, tenants), against the real API and Postgres.</summary>
 public sealed class RefreshTests(PostgresFixture postgres)

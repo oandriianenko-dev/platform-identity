@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using Qpi.Tests.Common;
 
-namespace Qpi.Facade.Tests;
+namespace Qpi.Facade.Tests.Integration;
 
 /// <summary>
 /// The API docs (<c>/openapi/v1.json</c>, shown at <c>/docs</c>) must describe every endpoint, response and DTO property.

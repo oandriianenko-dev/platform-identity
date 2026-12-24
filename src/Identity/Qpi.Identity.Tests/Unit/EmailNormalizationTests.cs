@@ -1,6 +1,6 @@
 using Qpi.Identity.Services.AspNetIdentity;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Unit;
 
 /// <summary>F-001: <c>normalized_email</c> is the email trimmed and upper-cased.</summary>
 public sealed class EmailNormalizationTests

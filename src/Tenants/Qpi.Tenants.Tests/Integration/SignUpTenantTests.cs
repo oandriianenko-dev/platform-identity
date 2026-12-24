@@ -8,7 +8,7 @@ using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Tenants.Tests;
+namespace Qpi.Tenants.Tests.Integration;
 
 /// <summary>F-004 AC1–3 and AC6 (sign-up side): the first tenant from <c>UserRegistered</c>, and the name check sign-up uses.</summary>
 public sealed class SignUpTenantTests(PostgresFixture postgres)

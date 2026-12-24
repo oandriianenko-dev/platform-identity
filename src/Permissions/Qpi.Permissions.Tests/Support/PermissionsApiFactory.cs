@@ -1,13 +1,13 @@
-using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Qpi.Permissions.Tests.Fakes;
 using Qpi.Tenants.Contracts;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tests.Common;
 
-namespace Qpi.Permissions.Tests;
+namespace Qpi.Permissions.Tests.Support;
 
 /// <summary>
 /// The real API with memberships faked: membership is owned by the Tenants module (F-004),
@@ -44,16 +44,4 @@ public sealed class PermissionsApiFactory(PostgresFixture postgres, IReadOnlyDic
         Memberships.Add(tenantId, userId);
         return userId;
     }
-}
-
-public sealed class FakeMembershipService : IMembershipService
-{
-    private readonly ConcurrentDictionary<(Guid TenantId, Guid UserId), bool> _members = new();
-
-    public void Add(Guid tenantId, Guid userId) => _members[(tenantId, userId)] = true;
-
-    public void Remove(Guid tenantId, Guid userId) => _members.TryRemove((tenantId, userId), out _);
-
-    public Task<bool> IsMemberAsync(Guid tenantId, Guid userId, CancellationToken ct) =>
-        Task.FromResult(_members.ContainsKey((tenantId, userId)));
 }

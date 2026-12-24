@@ -8,7 +8,7 @@ using Qpi.Identity.DI;
 using Qpi.Identity.Services.AspNetIdentity;
 using Qpi.Identity.Services.Rules;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Unit;
 
 /// <summary>F-001 password policy: 12–128 characters, no composition rules, NFKC before hashing, PBKDF2-SHA512 × 210,000.</summary>
 public sealed class PasswordPolicyTests

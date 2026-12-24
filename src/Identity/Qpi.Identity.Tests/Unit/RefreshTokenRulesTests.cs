@@ -2,7 +2,7 @@ using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Services.Rules;
 using Qpi.Identity.Services.Tokens;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Unit;
 
 /// <summary>F-003 unit tests: the validity rules (consumed, revoked, expired) and new tokens.</summary>
 public sealed class RefreshTokenRulesTests

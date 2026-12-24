@@ -1,7 +1,7 @@
 using Qpi.Tenants.Contracts.Exceptions;
 using Qpi.Tenants.Services.Rules;
 
-namespace Qpi.Tenants.Tests;
+namespace Qpi.Tenants.Tests.Unit;
 
 /// <summary>F-004 "Name and slug rules".</summary>
 public sealed class TenantNameRulesTests

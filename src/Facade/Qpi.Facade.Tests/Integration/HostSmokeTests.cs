@@ -1,7 +1,7 @@
 using System.Net;
 using Qpi.Tests.Common;
 
-namespace Qpi.Facade.Tests;
+namespace Qpi.Facade.Tests.Integration;
 
 public sealed class HostSmokeTests(PostgresFixture postgres)
 {

@@ -7,9 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Qpi.Identity.DataAccess;
 using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Events.Contracts;
+using Qpi.Identity.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Integration;
 
 /// <summary>F-001 acceptance criteria and test plan, against the real API and Postgres.</summary>
 public sealed class SignUpTests(PostgresFixture postgres)

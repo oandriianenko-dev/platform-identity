@@ -9,7 +9,7 @@ using Qpi.Tenants.DataAccess;
 using Qpi.Tenants.DataAccess.Entities;
 using Qpi.Tests.Common;
 
-namespace Qpi.Facade.Tests;
+namespace Qpi.Facade.Tests.Integration;
 
 /// <summary>
 /// F-002 AC 4–7 and removal from a tenant, through the whole pipeline with the real modules and tokens from real logins:

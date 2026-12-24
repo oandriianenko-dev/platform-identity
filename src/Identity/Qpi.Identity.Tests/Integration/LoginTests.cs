@@ -9,9 +9,10 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Qpi.Identity.DataAccess;
 using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Integration;
 
 /// <summary>F-002 test plan (login, lockout, JWKS) and logout, against the real API and Postgres.</summary>
 public sealed class LoginTests(PostgresFixture postgres)

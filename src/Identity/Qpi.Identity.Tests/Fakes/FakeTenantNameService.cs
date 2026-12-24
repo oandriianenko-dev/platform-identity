@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Qpi.Tenants.Contracts;
 using Qpi.Tenants.Contracts.Exceptions;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Fakes;
 
 /// <summary>Stands in for F-004's <see cref="ITenantNameService"/>: names are taken or invalid only when a test says so.</summary>
 internal sealed class FakeTenantNameService : ITenantNameService

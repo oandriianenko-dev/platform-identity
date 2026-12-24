@@ -6,7 +6,7 @@ using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Tenants.Tests;
+namespace Qpi.Tenants.Tests.Integration;
 
 /// <summary>F-004 AC7, AC10, AC11: my tenants, viewing a tenant, and its members.</summary>
 public sealed class TenantMembersTests(PostgresFixture postgres)

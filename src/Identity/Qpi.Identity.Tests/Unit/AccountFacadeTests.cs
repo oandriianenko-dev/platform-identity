@@ -4,8 +4,9 @@ using Qpi.Facade.Services;
 using Qpi.Identity.Contracts;
 using Qpi.Identity.Contracts.Exceptions;
 using Qpi.Identity.Contracts.Models;
+using Qpi.Identity.Tests.Fakes;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Unit;
 
 /// <summary>F-001 facade: request/parameter mapping and translating module exceptions into facade exceptions.</summary>
 public sealed class AccountFacadeTests

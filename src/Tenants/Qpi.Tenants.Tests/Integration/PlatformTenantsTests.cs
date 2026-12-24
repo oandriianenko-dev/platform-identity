@@ -8,7 +8,7 @@ using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;
 using Qpi.Tests.Common;
 
-namespace Qpi.Tenants.Tests;
+namespace Qpi.Tenants.Tests.Integration;
 
 /// <summary>F-004 AC4, AC5, AC6, AC8, AC9: <c>/api/v1/platform/tenants</c>.</summary>
 public sealed class PlatformTenantsTests(PostgresFixture postgres)

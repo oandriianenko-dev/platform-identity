@@ -9,10 +9,11 @@ using Qpi.Permissions.Contracts;
 using Qpi.Permissions.Contracts.Models;
 using Qpi.Permissions.DataAccess;
 using Qpi.Permissions.DataAccess.Entities;
+using Qpi.Permissions.Tests.Support;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tests.Common;
 
-namespace Qpi.Permissions.Tests;
+namespace Qpi.Permissions.Tests.Integration;
 
 /// <summary>F-005 acceptance criteria and test plan, through the real API on a fresh database.</summary>
 public sealed class PermissionMatrixTests(PostgresFixture postgres)

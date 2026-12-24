@@ -1,7 +1,7 @@
 using Qpi.Permissions.Contracts.Exceptions;
 using Qpi.Permissions.Services.Rules;
 
-namespace Qpi.Permissions.Tests;
+namespace Qpi.Permissions.Tests.Unit;
 
 public sealed class RoleRulesTests
 {

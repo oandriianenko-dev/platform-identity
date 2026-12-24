@@ -64,7 +64,7 @@ Each domain module has up to six projects:
 
 **A module with no events skips `.Events.Contracts` and `.Events`.** It adds them when it first publishes or handles an event.
 
-**Folders inside a project.** A project's root holds only its main types: service interfaces in `.Contracts`, service implementations in `.Services` (and facades in `Qpi.Facade.Services`), event handlers in `.Events`, controllers in `Qpi.Facade.Controllers`, the DbContext in `.DataAccess`, and the `Add…()` extension in `.DI`. Everything else goes in a folder named after its role, one type per file, with the namespace following the folder:
+**Folders inside a project.** A project's root holds only its main types (a test project's root holds only `AssemblyInfo.cs`): service interfaces in `.Contracts`, service implementations in `.Services` (and facades in `Qpi.Facade.Services`), event handlers in `.Events`, controllers in `Qpi.Facade.Controllers`, the DbContext in `.DataAccess`, and the `Add…()` extension in `.DI`. Everything else goes in a folder named after its role, one type per file, with the namespace following the folder:
 
 | Folder | Holds | Used in |
 |---|---|---|
@@ -80,6 +80,10 @@ Each domain module has up to six projects:
 | `Defaults/` | Seed data such as the default roles | `.Events` |
 | `Authorization/`, `RateLimiting/` | Pipeline pieces: permission attributes, handlers, middleware; rate-limit policy names | `Qpi.Facade.Controllers` |
 | `Setup/` | Host configuration classes (JWT validation, OpenAPI) | `Qpi.Api` |
+| `Unit/` | Tests of pure logic: no host, no database | `.Tests` |
+| `Integration/` | Tests through the real API on a Testcontainers database (`QpiApiFactory`) | `.Tests` |
+| `Fakes/` | Test doubles standing in for another module's contract | `.Tests` |
+| `Support/` | Test helpers: API factory subclasses, event recorders, assertion helpers | `.Tests` |
 
 A new kind of helper gets a new folder named after its role; it doesn't go in the project root.
 

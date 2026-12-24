@@ -9,7 +9,7 @@ using Qpi.Identity.Services.Settings;
 using Qpi.Identity.Services.Tokens;
 using Qpi.Tests.Common;
 
-namespace Qpi.Identity.Tests;
+namespace Qpi.Identity.Tests.Unit;
 
 /// <summary>F-002 unit tests: claim building, lifetimes, lockout window rules; F-003 token hashing used by login.</summary>
 public sealed class AuthRulesTests
