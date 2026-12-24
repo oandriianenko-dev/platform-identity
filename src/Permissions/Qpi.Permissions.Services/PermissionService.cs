@@ -1,17 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Qpi.Permissions.Contracts;
+using Qpi.Permissions.Contracts.Models;
 using Qpi.Permissions.DataAccess;
+using Qpi.Permissions.DataAccess.Entities;
+using Qpi.Permissions.Services.Rules;
+using Qpi.Permissions.Services.Settings;
 
 namespace Qpi.Permissions.Services;
-
-/// <summary>The users who hold <c>platform:admin</c>, from configuration <c>PlatformAdmins:UserIds</c> (F-005).</summary>
-internal sealed class PlatformAdminsOptions
-{
-    public const string Section = "PlatformAdmins";
-
-    public List<Guid> UserIds { get; set; } = [];
-}
 
 internal sealed class PermissionService(PermissionsDbContext db, IOptions<PlatformAdminsOptions> platformAdmins) : IPermissionService
 {

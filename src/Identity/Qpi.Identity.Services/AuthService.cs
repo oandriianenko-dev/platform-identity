@@ -2,7 +2,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Qpi.Identity.Contracts;
+using Qpi.Identity.Contracts.Exceptions;
+using Qpi.Identity.Contracts.Models;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.Services.Rules;
+using Qpi.Identity.Services.Tokens;
 
 namespace Qpi.Identity.Services;
 

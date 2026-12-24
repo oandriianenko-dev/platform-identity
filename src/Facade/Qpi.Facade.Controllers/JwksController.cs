@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
 
 namespace Qpi.Facade.Controllers;
 

@@ -3,15 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
+using Qpi.Facade.Controllers.RateLimiting;
 
 namespace Qpi.Facade.Controllers;
-
-/// <summary>Rate limiter policy names. The host registers the policies (<c>AddRateLimiter</c>).</summary>
-public static class RateLimitPolicies
-{
-    /// <summary>Sign-up, per client IP (F-001: limits account enumeration).</summary>
-    public const string SignUp = "sign-up";
-}
 
 /// <summary>Self-service sign-up (F-001).</summary>
 /// <param name="accounts">Account use cases.</param>
@@ -43,8 +39,8 @@ public sealed class SignUpController(IAccountFacade accounts) : ControllerBase
         catch (ValidationFailedException ex)
         {
             foreach (var (field, messages) in ex.Errors)
-            foreach (var message in messages)
-                ModelState.AddModelError(field, message);
+                foreach (var message in messages)
+                    ModelState.AddModelError(field, message);
             return ValidationProblem(ModelState);
         }
         catch (EmailTakenException ex)

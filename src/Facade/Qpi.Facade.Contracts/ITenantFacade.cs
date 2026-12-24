@@ -1,3 +1,6 @@
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
+
 namespace Qpi.Facade.Contracts;
 
 /// <summary>Tenant use cases (F-004). Also used by the tenant membership middleware (F-002).</summary>

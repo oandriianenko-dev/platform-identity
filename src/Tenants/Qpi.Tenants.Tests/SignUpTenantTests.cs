@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Identity.Events.Contracts;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Exceptions;
 using Qpi.Tenants.DataAccess;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;

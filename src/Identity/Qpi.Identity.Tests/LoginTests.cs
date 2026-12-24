@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
 using Qpi.Tests.Common;
 
 namespace Qpi.Identity.Tests;

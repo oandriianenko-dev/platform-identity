@@ -1,3 +1,5 @@
+using Qpi.Identity.Contracts.Models;
+
 namespace Qpi.Identity.Contracts;
 
 /// <summary>Login and logout (F-002), refresh-token rotation (F-003).</summary>
@@ -23,21 +25,3 @@ public interface IAuthService
     /// </summary>
     Task LogoutAsync(Guid userId, string refreshToken, CancellationToken ct);
 }
-
-public sealed record LoginParameters(string Email, string Password);
-
-/// <summary>The tokens issued by login and by refresh.</summary>
-/// <param name="ExpiresIn">Access token lifetime in seconds.</param>
-public sealed record LoginResult(string AccessToken, string RefreshToken, int ExpiresIn);
-
-/// <summary>Unknown email or wrong password. Deliberately doesn't say which (F-002 AC 2).</summary>
-public sealed class InvalidCredentialsException() : Exception("Invalid email or password.");
-
-/// <summary>Too many failed logins: refused until <see cref="LockoutEnd"/> (F-002 AC 8).</summary>
-public sealed class UserLockedOutException(DateTimeOffset lockoutEnd) : Exception("The account is temporarily locked.")
-{
-    public DateTimeOffset LockoutEnd { get; } = lockoutEnd;
-}
-
-/// <summary>The refresh token is unknown, expired, revoked or was already used (F-003 AC 2-4).</summary>
-public sealed class InvalidRefreshTokenException() : Exception("The refresh token is invalid, expired or revoked.");

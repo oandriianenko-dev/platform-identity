@@ -3,10 +3,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 using Qpi.Identity.Contracts;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.DI.Hosting;
 using Qpi.Identity.Services;
+using Qpi.Identity.Services.AspNetIdentity;
+using Qpi.Identity.Services.Rules;
+using Qpi.Identity.Services.Settings;
+using Qpi.Identity.Services.Tokens;
 
 namespace Qpi.Identity.DI;
 
@@ -57,19 +62,4 @@ public static class IdentityModuleExtensions
 
         return services;
     }
-}
-
-/// <summary>Applies the module's migrations at startup when <c>Database:MigrateOnStartup</c> is true.</summary>
-internal sealed class IdentityMigrator(IServiceScopeFactory scopes, IConfiguration configuration) : IHostedService
-{
-    public async Task StartAsync(CancellationToken ct)
-    {
-        if (!configuration.GetValue<bool>("Database:MigrateOnStartup"))
-            return;
-
-        using var scope = scopes.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.MigrateAsync(ct);
-    }
-
-    public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
 }

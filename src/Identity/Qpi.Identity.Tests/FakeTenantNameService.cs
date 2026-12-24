@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Exceptions;
 
 namespace Qpi.Identity.Tests;
 

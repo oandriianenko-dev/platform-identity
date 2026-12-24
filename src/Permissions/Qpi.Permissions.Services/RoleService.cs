@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Qpi.Permissions.Contracts;
+using Qpi.Permissions.Contracts.Exceptions;
+using Qpi.Permissions.Contracts.Models;
 using Qpi.Permissions.DataAccess;
+using Qpi.Permissions.DataAccess.Entities;
+using Qpi.Permissions.Services.Rules;
 
 namespace Qpi.Permissions.Services;
 

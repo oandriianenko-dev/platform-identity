@@ -3,8 +3,10 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Qpi.Identity.DataAccess;
-using Qpi.Identity.Services;
+using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.Services.Rules;
+using Qpi.Identity.Services.Settings;
+using Qpi.Identity.Services.Tokens;
 using Qpi.Tests.Common;
 
 namespace Qpi.Identity.Tests;

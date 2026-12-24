@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Qpi.Tenants.DataAccess.Entities;
 
 namespace Qpi.Tenants.DataAccess.Configurations;
 

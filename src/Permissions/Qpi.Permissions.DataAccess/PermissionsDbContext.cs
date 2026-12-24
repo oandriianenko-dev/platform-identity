@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
+using Qpi.Permissions.DataAccess.Entities;
 
 namespace Qpi.Permissions.DataAccess;
 
@@ -22,16 +22,5 @@ public sealed class PermissionsDbContext(DbContextOptions<PermissionsDbContext> 
     {
         builder.HasDefaultSchema(Schema);
         builder.ApplyConfigurationsFromAssembly(typeof(PermissionsDbContext).Assembly);
-    }
-}
-
-/// <summary>Lets <c>dotnet ef</c> create the context without starting the host.</summary>
-internal sealed class PermissionsDbContextFactory : IDesignTimeDbContextFactory<PermissionsDbContext>
-{
-    public PermissionsDbContext CreateDbContext(string[] args)
-    {
-        var builder = new DbContextOptionsBuilder<PermissionsDbContext>();
-        PermissionsDbContext.Configure(builder, "Host=localhost;Database=qpi;Username=postgres;Password=postgres");
-        return new PermissionsDbContext(builder.Options);
     }
 }

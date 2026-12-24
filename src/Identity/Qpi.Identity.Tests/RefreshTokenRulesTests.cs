@@ -1,5 +1,6 @@
-using Qpi.Identity.DataAccess;
-using Qpi.Identity.Services;
+using Qpi.Identity.DataAccess.Entities;
+using Qpi.Identity.Services.Rules;
+using Qpi.Identity.Services.Tokens;
 
 namespace Qpi.Identity.Tests;
 

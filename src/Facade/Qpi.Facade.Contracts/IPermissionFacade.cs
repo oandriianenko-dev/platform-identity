@@ -1,3 +1,6 @@
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
+
 namespace Qpi.Facade.Contracts;
 
 /// <summary>Permission checks and the permission matrix (F-005). Used by <c>[HasPermission]</c> and <c>[HasPlatformPermission]</c>.</summary>

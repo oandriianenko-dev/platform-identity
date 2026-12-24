@@ -1,6 +1,9 @@
-using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
 using Qpi.Facade.Services;
 using Qpi.Identity.Contracts;
+using Qpi.Identity.Contracts.Exceptions;
+using Qpi.Identity.Contracts.Models;
 
 namespace Qpi.Identity.Tests;
 

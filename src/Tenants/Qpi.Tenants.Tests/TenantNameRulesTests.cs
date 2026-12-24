@@ -1,5 +1,5 @@
-using Qpi.Tenants.Contracts;
-using Qpi.Tenants.Services;
+using Qpi.Tenants.Contracts.Exceptions;
+using Qpi.Tenants.Services.Rules;
 
 namespace Qpi.Tenants.Tests;
 

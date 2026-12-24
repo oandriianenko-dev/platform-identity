@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using Qpi.Events.Contracts;
 using Qpi.Identity.Events.Contracts;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Exceptions;
+using Qpi.Tenants.Contracts.Models;
 using Qpi.Tenants.DataAccess;
 
 namespace Qpi.Tenants.Events;

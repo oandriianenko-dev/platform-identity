@@ -1,10 +1,10 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Qpi.Api;
+using Qpi.Api.Setup;
 using Qpi.Events;
-using Qpi.Facade.Controllers;
 using Qpi.Facade.Controllers.Authorization;
+using Qpi.Facade.Controllers.RateLimiting;
 using Qpi.Facade.DI;
 using Qpi.Identity.DI;
 using Qpi.Permissions.DI;

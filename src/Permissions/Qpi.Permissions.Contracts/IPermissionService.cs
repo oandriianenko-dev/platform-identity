@@ -1,7 +1,6 @@
-namespace Qpi.Permissions.Contracts;
+using Qpi.Permissions.Contracts.Models;
 
-/// <summary>A member's role and effective permission codes. <see cref="Role"/> is <c>null</c> if the member has no role.</summary>
-public sealed record MemberPermissions(string? Role, IReadOnlyList<string> Permissions);
+namespace Qpi.Permissions.Contracts;
 
 /// <summary>Permission checks against current data, no caching (F-005).</summary>
 public interface IPermissionService

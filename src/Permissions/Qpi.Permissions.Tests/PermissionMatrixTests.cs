@@ -3,8 +3,12 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
+using Qpi.Facade.Contracts.Permissions;
 using Qpi.Permissions.Contracts;
+using Qpi.Permissions.Contracts.Models;
 using Qpi.Permissions.DataAccess;
+using Qpi.Permissions.DataAccess.Entities;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tests.Common;
 

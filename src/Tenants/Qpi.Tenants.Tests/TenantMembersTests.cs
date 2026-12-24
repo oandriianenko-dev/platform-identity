@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
+using Qpi.Facade.Contracts.Permissions;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;
 using Qpi.Tests.Common;

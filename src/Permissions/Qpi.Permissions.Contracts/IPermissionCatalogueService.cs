@@ -1,12 +1,6 @@
+using Qpi.Permissions.Contracts.Models;
+
 namespace Qpi.Permissions.Contracts;
-
-public enum CatalogueScope
-{
-    Tenant,
-    Platform,
-}
-
-public sealed record CatalogueEntry(string Code, CatalogueScope Scope, string Description);
 
 /// <summary>The permission catalogue (F-005). The module never defines codes itself: the facade passes them at startup (architecture Q20).</summary>
 public interface IPermissionCatalogueService

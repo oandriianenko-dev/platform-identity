@@ -1,7 +1,11 @@
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
 using Qpi.Identity.Contracts;
 using Qpi.Permissions.Contracts;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Exceptions;
+using Qpi.Tenants.Contracts.Models;
 
 namespace Qpi.Facade.Services;
 

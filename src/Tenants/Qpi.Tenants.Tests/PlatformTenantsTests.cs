@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
 using Qpi.Tenants.DataAccess;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tenants.Tests.Support;

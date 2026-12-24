@@ -1,7 +1,11 @@
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Exceptions;
+using Qpi.Facade.Contracts.Models;
 using Qpi.Identity.Contracts;
-using InvalidCredentialsException = Qpi.Facade.Contracts.InvalidCredentialsException;
-using InvalidRefreshTokenException = Qpi.Facade.Contracts.InvalidRefreshTokenException;
+using Qpi.Identity.Contracts.Exceptions;
+using Qpi.Identity.Contracts.Models;
+using InvalidCredentialsException = Qpi.Facade.Contracts.Exceptions.InvalidCredentialsException;
+using InvalidRefreshTokenException = Qpi.Facade.Contracts.Exceptions.InvalidRefreshTokenException;
 
 namespace Qpi.Facade.Services;
 
@@ -14,7 +18,7 @@ internal sealed class AuthFacade(IAuthService auth, ISigningKeys signingKeys) : 
             var result = await auth.LoginAsync(new LoginParameters(request.Email, request.Password), ct);
             return new LoginResponse(result.AccessToken, result.RefreshToken, result.ExpiresIn);
         }
-        catch (Identity.Contracts.InvalidCredentialsException)
+        catch (Identity.Contracts.Exceptions.InvalidCredentialsException)
         {
             throw new InvalidCredentialsException();
         }
@@ -31,7 +35,7 @@ internal sealed class AuthFacade(IAuthService auth, ISigningKeys signingKeys) : 
             var result = await auth.RefreshAsync(request.RefreshToken, ct);
             return new LoginResponse(result.AccessToken, result.RefreshToken, result.ExpiresIn);
         }
-        catch (Identity.Contracts.InvalidRefreshTokenException)
+        catch (Identity.Contracts.Exceptions.InvalidRefreshTokenException)
         {
             throw new InvalidRefreshTokenException();
         }

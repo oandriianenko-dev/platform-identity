@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Qpi.Tenants.Contracts;
 using Qpi.Tenants.DataAccess;
+using Qpi.Tenants.Services.Rules;
 
 namespace Qpi.Tenants.Services;
 

@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Facade.Contracts;
 using Qpi.Facade.Controllers.Authorization;
+using Qpi.Facade.DI.Hosting;
 using Qpi.Facade.Services;
+using Qpi.Facade.Services.Startup;
 
 namespace Qpi.Facade.DI;
 

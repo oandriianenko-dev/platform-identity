@@ -9,6 +9,3 @@ public interface ITenantNameService
     /// </summary>
     Task<bool> IsNameAvailableAsync(string name, CancellationToken ct);
 }
-
-/// <summary>The tenant name breaks the F-004 name or slug rules (length, allowed characters, slug too short).</summary>
-public sealed class InvalidTenantNameException(string message) : Exception(message);

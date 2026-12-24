@@ -3,8 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
-using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
+using Qpi.Facade.Contracts.Permissions;
 using Qpi.Tenants.DataAccess;
+using Qpi.Tenants.DataAccess.Entities;
 using Qpi.Tests.Common;
 
 namespace Qpi.Facade.Tests;

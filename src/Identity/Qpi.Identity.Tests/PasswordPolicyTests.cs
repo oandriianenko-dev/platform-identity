@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.DI;
-using Qpi.Identity.Services;
+using Qpi.Identity.Services.AspNetIdentity;
+using Qpi.Identity.Services.Rules;
 
 namespace Qpi.Identity.Tests;
 

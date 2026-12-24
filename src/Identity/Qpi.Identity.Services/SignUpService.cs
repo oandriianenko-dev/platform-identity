@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Qpi.Events.Contracts;
 using Qpi.Identity.Contracts;
-using Qpi.Identity.DataAccess;
+using Qpi.Identity.Contracts.Exceptions;
+using Qpi.Identity.Contracts.Models;
+using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Events.Contracts;
 
 namespace Qpi.Identity.Services;

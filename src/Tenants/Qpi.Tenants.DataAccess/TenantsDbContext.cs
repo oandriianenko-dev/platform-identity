@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
+using Qpi.Tenants.DataAccess.Entities;
 
 namespace Qpi.Tenants.DataAccess;
 
@@ -21,16 +21,5 @@ public sealed class TenantsDbContext(DbContextOptions<TenantsDbContext> options)
     {
         builder.HasDefaultSchema(Schema);
         builder.ApplyConfigurationsFromAssembly(typeof(TenantsDbContext).Assembly);
-    }
-}
-
-/// <summary>Lets <c>dotnet ef</c> create the context without starting the host.</summary>
-internal sealed class TenantsDbContextFactory : IDesignTimeDbContextFactory<TenantsDbContext>
-{
-    public TenantsDbContext CreateDbContext(string[] args)
-    {
-        var builder = new DbContextOptionsBuilder<TenantsDbContext>();
-        TenantsDbContext.Configure(builder, "Host=localhost;Database=qpi;Username=postgres;Password=postgres");
-        return new TenantsDbContext(builder.Options);
     }
 }

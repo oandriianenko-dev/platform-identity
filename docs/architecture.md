@@ -64,6 +64,25 @@ Each domain module has up to six projects:
 
 **A module with no events skips `.Events.Contracts` and `.Events`.** It adds them when it first publishes or handles an event.
 
+**Folders inside a project.** A project's root holds only its main types: service interfaces in `.Contracts`, service implementations in `.Services` (and facades in `Qpi.Facade.Services`), event handlers in `.Events`, controllers in `Qpi.Facade.Controllers`, the DbContext in `.DataAccess`, and the `Add…()` extension in `.DI`. Everything else goes in a folder named after its role, one type per file, with the namespace following the folder:
+
+| Folder | Holds | Used in |
+|---|---|---|
+| `Models/` | DTOs, parameters, results, API requests and responses | `.Contracts`, `Qpi.Facade.Contracts` |
+| `Exceptions/` | Exceptions (and their error enums) | `.Contracts`, `Qpi.Facade.Contracts` |
+| `Permissions/` | `PermissionCodes` and the catalogue types | `Qpi.Facade.Contracts` |
+| `Rules/` | Pure business rules with no I/O (`LockoutRules`, `RoleRules`, `TenantNameRules`) | `.Services` |
+| `Settings/` | Options classes bound from configuration (`JwtOptions`, `PlatformAdminsOptions`) | `.Services` |
+| `Tokens/`, `AspNetIdentity/` | Token issuing; ASP.NET Core Identity plug-ins (password hasher, validator, normalizer) | `Qpi.Identity.Services` |
+| `Entities/`, `Configurations/` | EF entities and their `IEntityTypeConfiguration`s | `.DataAccess` |
+| `Design/` | The design-time DbContext factory for `dotnet ef` | `.DataAccess` |
+| `Hosting/`, `Startup/` | Hosted services run at startup (migrators, catalogue sync) and the steps they call | `.DI`, `Qpi.Facade.DI`, `Qpi.Facade.Services` |
+| `Defaults/` | Seed data such as the default roles | `.Events` |
+| `Authorization/`, `RateLimiting/` | Pipeline pieces: permission attributes, handlers, middleware; rate-limit policy names | `Qpi.Facade.Controllers` |
+| `Setup/` | Host configuration classes (JWT validation, OpenAPI) | `Qpi.Api` |
+
+A new kind of helper gets a new folder named after its role; it doesn't go in the project root.
+
 **Facade projects:**
 
 | Project | Contains |

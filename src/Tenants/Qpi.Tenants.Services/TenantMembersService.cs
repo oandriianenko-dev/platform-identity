@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Qpi.Events.Contracts;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Models;
 using Qpi.Tenants.DataAccess;
 using Qpi.Tenants.Events.Contracts;
 

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Events.Contracts;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Events.Contracts;
 using Qpi.Tenants.Contracts;
 using Qpi.Tests.Common;

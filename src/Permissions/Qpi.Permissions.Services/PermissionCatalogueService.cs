@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Qpi.Permissions.Contracts;
+using Qpi.Permissions.Contracts.Models;
 using Qpi.Permissions.DataAccess;
+using Qpi.Permissions.DataAccess.Entities;
 
 namespace Qpi.Permissions.Services;
 

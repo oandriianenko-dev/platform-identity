@@ -5,10 +5,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Qpi.Events.Contracts;
 using Qpi.Facade.Contracts;
+using Qpi.Facade.Contracts.Models;
+using Qpi.Facade.Contracts.Permissions;
 using Qpi.Identity.Contracts;
 using Qpi.Identity.Events.Contracts;
 using Qpi.Permissions.Contracts;
 using Qpi.Tenants.DataAccess;
+using Qpi.Tenants.DataAccess.Entities;
 using Qpi.Tenants.Events.Contracts;
 using Qpi.Tests.Common;
 

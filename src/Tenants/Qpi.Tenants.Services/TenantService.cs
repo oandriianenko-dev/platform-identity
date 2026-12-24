@@ -2,8 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Qpi.Events.Contracts;
 using Qpi.Tenants.Contracts;
+using Qpi.Tenants.Contracts.Exceptions;
+using Qpi.Tenants.Contracts.Models;
 using Qpi.Tenants.DataAccess;
+using Qpi.Tenants.DataAccess.Entities;
 using Qpi.Tenants.Events.Contracts;
+using Qpi.Tenants.Services.Rules;
 
 namespace Qpi.Tenants.Services;
 

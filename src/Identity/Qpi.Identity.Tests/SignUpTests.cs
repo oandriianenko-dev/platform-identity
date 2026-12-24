@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Qpi.Identity.DataAccess;
+using Qpi.Identity.DataAccess.Entities;
 using Qpi.Identity.Events.Contracts;
 using Qpi.Tests.Common;
 

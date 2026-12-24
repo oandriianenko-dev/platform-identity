@@ -35,11 +35,3 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
     private static AuthorizationPolicy Build(IAuthorizationRequirement requirement) =>
         new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(requirement).Build();
 }
-
-/// <summary>Requires a tenant-wide permission in the route's tenant.</summary>
-/// <param name="PermissionCode">The required code.</param>
-public sealed record PermissionRequirement(string PermissionCode) : IAuthorizationRequirement;
-
-/// <summary>Requires a platform-wide permission.</summary>
-/// <param name="PermissionCode">The required code.</param>
-public sealed record PlatformPermissionRequirement(string PermissionCode) : IAuthorizationRequirement;

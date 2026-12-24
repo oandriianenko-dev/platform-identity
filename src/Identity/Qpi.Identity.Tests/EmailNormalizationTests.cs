@@ -1,4 +1,4 @@
-using Qpi.Identity.Services;
+using Qpi.Identity.Services.AspNetIdentity;
 
 namespace Qpi.Identity.Tests;
 

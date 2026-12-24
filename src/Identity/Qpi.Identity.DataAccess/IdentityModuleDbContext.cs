@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
+using Qpi.Identity.DataAccess.Entities;
 
 namespace Qpi.Identity.DataAccess;
 
@@ -34,16 +34,5 @@ public sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbCon
         builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
 
         builder.ApplyConfigurationsFromAssembly(typeof(IdentityModuleDbContext).Assembly);
-    }
-}
-
-/// <summary>Lets <c>dotnet ef</c> create the context without starting the host.</summary>
-internal sealed class IdentityModuleDbContextFactory : IDesignTimeDbContextFactory<IdentityModuleDbContext>
-{
-    public IdentityModuleDbContext CreateDbContext(string[] args)
-    {
-        var builder = new DbContextOptionsBuilder<IdentityModuleDbContext>();
-        IdentityModuleDbContext.Configure(builder, "Host=localhost;Database=qpi;Username=postgres;Password=postgres");
-        return new IdentityModuleDbContext(builder.Options);
     }
 }
