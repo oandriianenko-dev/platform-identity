@@ -3,7 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Qpi.Permissions.Contracts\Qpi.Permissions.Contracts.csproj" />
     <ProjectReference Include="..\Qpi.Permissions.DataAccess\Qpi.Permissions.DataAccess.csproj" />
-    <ProjectReference Include="..\..\Tenants\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Tenants\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
     <ProjectReference Include="..\..\Qpi.Events.Contracts\Qpi.Events.Contracts.csproj" />
   </ItemGroup>
 

@@ -116,20 +116,20 @@ platform-identity/
 ├── src/
 │   ├── Qpi.Api/                         host only: Program.cs, middleware, JWT setup, registrations
 │   ├── Qpi.MigrationsRunner/            console app: applies every module's migrations, then seeds (the API never migrates)
-│   ├── Facade/
+│   ├── Qpi.Facade/
 │   │   ├── Qpi.Facade.Contracts/        IAccountFacade, IAuthFacade, ITenantFacade, IPermissionFacade; models; exceptions; PermissionCodes
 │   │   ├── Qpi.Facade.Services/         facade implementations
 │   │   ├── Qpi.Facade.Controllers/      controllers, [HasPermission], authorization handlers, membership middleware
 │   │   ├── Qpi.Facade.DI/               AddFacade(), SeedPermissionCatalogueAsync()
 │   │   └── Qpi.Facade.Tests/            pipeline tests, API docs tests
-│   ├── Identity/
+│   ├── Qpi.Identity/
 │   │   ├── Qpi.Identity.Contracts/
 │   │   ├── Qpi.Identity.Services/
 │   │   ├── Qpi.Identity.DataAccess/
 │   │   ├── Qpi.Identity.Events.Contracts/   UserRegistered
 │   │   ├── Qpi.Identity.DI/                 (no .Events: Identity handles no events)
 │   │   └── Qpi.Identity.Tests/
-│   ├── Tenants/
+│   ├── Qpi.Tenants/
 │   │   ├── Qpi.Tenants.Contracts/
 │   │   ├── Qpi.Tenants.Services/
 │   │   ├── Qpi.Tenants.DataAccess/
@@ -137,7 +137,7 @@ platform-identity/
 │   │   ├── Qpi.Tenants.Events/              handles UserRegistered
 │   │   ├── Qpi.Tenants.DI/
 │   │   └── Qpi.Tenants.Tests/
-│   ├── Permissions/
+│   ├── Qpi.Permissions/
 │   │   ├── Qpi.Permissions.Contracts/
 │   │   ├── Qpi.Permissions.Services/
 │   │   ├── Qpi.Permissions.DataAccess/
@@ -357,7 +357,7 @@ The database schema is changed by one thing only: **`Qpi.MigrationsRunner`**, a 
 - **Locally:** `dotnet run --project src/Qpi.MigrationsRunner`, then start the API. Run it again after pulling new migrations.
 - **In a deployment:** a one-off task (ECS task, Kubernetes Job) that runs before the new API version starts.
 - **In tests:** `QpiApiFactory` calls the same `DatabaseSetup.RunAsync` for each test database before the API starts, so tests use exactly what deployments use.
-- **Adding a migration** (one DbContext per module): `dotnet ef migrations add <Name> -p src/<Module>/Qpi.<Module>.DataAccess -s src/Qpi.Api -c <Module>DbContext -o Migrations`. `dotnet ef` uses the design-time factory in the module's `Design/` folder.
+- **Adding a migration** (one DbContext per module): `dotnet ef migrations add <Name> -p src/Qpi.<Module>/Qpi.<Module>.DataAccess -s src/Qpi.Api -c <Module>DbContext -o Migrations`. `dotnet ef` uses the design-time factory in the module's `Design/` folder.
 - **Adding seed data:** a seeding step lives with the code that owns the data (as the catalogue sync lives in the facade), is exposed from that project's `.DI`, is idempotent, and is called from `DatabaseSetup` after the migrations.
 
 ## Testing

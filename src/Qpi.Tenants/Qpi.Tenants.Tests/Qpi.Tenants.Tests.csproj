@@ -27,10 +27,10 @@
     <ProjectReference Include="..\Qpi.Tenants.Events\Qpi.Tenants.Events.csproj" />
     <ProjectReference Include="..\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
     <!-- Fakes for what other modules provide (F-001 user directory, F-005 permission checks and admin guard). -->
-    <ProjectReference Include="..\..\Facade\Qpi.Facade.Contracts\Qpi.Facade.Contracts.csproj" />
-    <ProjectReference Include="..\..\Identity\Qpi.Identity.Contracts\Qpi.Identity.Contracts.csproj" />
-    <ProjectReference Include="..\..\Identity\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
-    <ProjectReference Include="..\..\Permissions\Qpi.Permissions.Contracts\Qpi.Permissions.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Facade\Qpi.Facade.Contracts\Qpi.Facade.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Identity\Qpi.Identity.Contracts\Qpi.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Identity\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Permissions\Qpi.Permissions.Contracts\Qpi.Permissions.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

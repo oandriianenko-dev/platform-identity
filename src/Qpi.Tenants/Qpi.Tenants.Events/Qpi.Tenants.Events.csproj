@@ -4,7 +4,7 @@
     <ProjectReference Include="..\Qpi.Tenants.Contracts\Qpi.Tenants.Contracts.csproj" />
     <ProjectReference Include="..\Qpi.Tenants.DataAccess\Qpi.Tenants.DataAccess.csproj" />
     <ProjectReference Include="..\Qpi.Tenants.Events.Contracts\Qpi.Tenants.Events.Contracts.csproj" />
-    <ProjectReference Include="..\..\Identity\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
+    <ProjectReference Include="..\..\Qpi.Identity\Qpi.Identity.Events.Contracts\Qpi.Identity.Events.Contracts.csproj" />
     <ProjectReference Include="..\..\Qpi.Events.Contracts\Qpi.Events.Contracts.csproj" />
   </ItemGroup>
 

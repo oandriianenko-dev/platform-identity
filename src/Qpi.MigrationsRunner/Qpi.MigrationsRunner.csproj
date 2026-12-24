@@ -13,10 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Identity\Qpi.Identity.DI\Qpi.Identity.DI.csproj" />
-    <ProjectReference Include="..\Tenants\Qpi.Tenants.DI\Qpi.Tenants.DI.csproj" />
-    <ProjectReference Include="..\Permissions\Qpi.Permissions.DI\Qpi.Permissions.DI.csproj" />
-    <ProjectReference Include="..\Facade\Qpi.Facade.DI\Qpi.Facade.DI.csproj" />
+    <ProjectReference Include="..\Qpi.Identity\Qpi.Identity.DI\Qpi.Identity.DI.csproj" />
+    <ProjectReference Include="..\Qpi.Tenants\Qpi.Tenants.DI\Qpi.Tenants.DI.csproj" />
+    <ProjectReference Include="..\Qpi.Permissions\Qpi.Permissions.DI\Qpi.Permissions.DI.csproj" />
+    <ProjectReference Include="..\Qpi.Facade\Qpi.Facade.DI\Qpi.Facade.DI.csproj" />
   </ItemGroup>
 
 </Project>
