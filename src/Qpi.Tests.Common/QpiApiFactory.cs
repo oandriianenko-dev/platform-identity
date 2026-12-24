@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Qpi.Events;
 using Qpi.Events.Contracts;
+using Qpi.MigrationsRunner;
 
 namespace Qpi.Tests.Common;
 
@@ -25,7 +27,6 @@ public class QpiApiFactory(PostgresFixture postgres, IReadOnlyDictionary<string,
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Qpi", ConnectionString);
-        builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Jwt:Issuer", TestJwt.Issuer);
         builder.UseSetting("Jwt:Audience", TestJwt.Audience);
         builder.UseSetting("Jwt:SigningKeyPem", TestJwt.PrivateKeyPem);
@@ -36,6 +37,13 @@ public class QpiApiFactory(PostgresFixture postgres, IReadOnlyDictionary<string,
         {
             services.AddSingleton<TimeProvider>(Clock);
         });
+    }
+
+    /// <summary>Migrates and seeds this factory's database with <see cref="DatabaseSetup"/>, as a deployment would, then starts the API.</summary>
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        DatabaseSetup.RunAsync(ConnectionString).GetAwaiter().GetResult();
+        return base.CreateHost(builder);
     }
 
     /// <summary>A client with no token.</summary>

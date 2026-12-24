@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Qpi.Identity.Contracts;
 using Qpi.Identity.DataAccess;
 using Qpi.Identity.DataAccess.Entities;
-using Qpi.Identity.DI.Hosting;
 using Qpi.Identity.Services;
 using Qpi.Identity.Services.AspNetIdentity;
 using Qpi.Identity.Services.Rules;
@@ -22,7 +21,6 @@ public static class IdentityModuleExtensions
         // Configuration is read when services are resolved, so test hosts can override it.
         services.AddDbContext<IdentityModuleDbContext>((sp, o) => IdentityModuleDbContext.Configure(o, sp.GetRequiredService<IConfiguration>().GetConnectionString("Qpi")
             ?? throw new InvalidOperationException("Connection string 'Qpi' is missing.")));
-        services.AddHostedService<IdentityMigrator>();
 
         // Feature services are registered below (F-001, F-002, F-003).
 
@@ -61,5 +59,15 @@ public static class IdentityModuleExtensions
         services.AddScoped<IAuthService, AuthService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Applies the Identity module's pending migrations to its <c>identity</c> schema. Run by <c>Qpi.MigrationsRunner</c>,
+    /// never at app startup.
+    /// </summary>
+    public static async Task MigrateIdentityDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.MigrateAsync(ct);
     }
 }

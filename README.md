@@ -94,8 +94,9 @@ Coding & Execution Rules:
    ```
 
    Generate the key with `openssl genrsa 2048` and paste the PEM as one JSON string, writing each line break as `\n`. Only its public half is ever published (`GET /.well-known/jwks.json`); the issuer and audience are in `appsettings.json`. Platform admins are user IDs: add yours after signing up.
-2. Run the API: `dotnet run --project src/Qpi.Api`. In Development it applies each module's migrations to the `qpi` database at startup. Sign up with `POST /api/v1/auth/sign-up`, then get tokens with `POST /api/v1/auth/login`.
-3. Run the tests: `dotnet test` (needs Docker running).
+2. Create or update the database: `dotnet run --project src/Qpi.MigrationsRunner`. It applies every module's migrations to `qpi` (creating it if needed) and seeds the permission catalogue, then exits. The API never migrates at startup, so run this after pulling new migrations.
+3. Run the API: `dotnet run --project src/Qpi.Api`. Sign up with `POST /api/v1/auth/sign-up`, then get tokens with `POST /api/v1/auth/login`.
+4. Run the tests: `dotnet test` (needs Docker running).
 
 **Adding a migration** (one DbContext per module, for example Tenants):
 

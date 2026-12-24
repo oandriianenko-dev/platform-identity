@@ -4,6 +4,7 @@
     <Project Path="src/Qpi.Architecture.Tests/Qpi.Architecture.Tests.csproj" />
     <Project Path="src/Qpi.Events.Contracts/Qpi.Events.Contracts.csproj" />
     <Project Path="src/Qpi.Events/Qpi.Events.csproj" />
+    <Project Path="src/Qpi.MigrationsRunner/Qpi.MigrationsRunner.csproj" />
     <Project Path="src/Qpi.Tests.Common/Qpi.Tests.Common.csproj" />
   </Folder>
   <Folder Name="/src/Facade/">

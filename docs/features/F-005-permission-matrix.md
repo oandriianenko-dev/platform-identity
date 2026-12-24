@@ -62,7 +62,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | `scope` | text | `tenant` or `platform` |
 | `description` | text | Shown in the role editor |
 
-Codes come from `PermissionCodes` in `Qpi.Facade.Contracts`. The facade passes the catalogue to the Permissions module at startup, which inserts any new codes (architecture Q20). Tenants never create codes.
+Codes come from `PermissionCodes` in `Qpi.Facade.Contracts`. The facade passes the catalogue to the Permissions module when `Qpi.MigrationsRunner` seeds the database, which inserts any new codes (architecture Q20). Tenants never create codes.
 
 #### Role (`permissions.roles`)
 

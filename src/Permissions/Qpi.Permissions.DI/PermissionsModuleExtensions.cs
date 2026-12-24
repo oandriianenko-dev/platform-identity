@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Qpi.Events;
 using Qpi.Permissions.Contracts;
 using Qpi.Permissions.DataAccess;
-using Qpi.Permissions.DI.Hosting;
 using Qpi.Permissions.Services;
 using Qpi.Permissions.Services.Settings;
 
@@ -17,7 +16,6 @@ public static class PermissionsModuleExtensions
         // Configuration is read when services are resolved, so test hosts can override it.
         services.AddDbContext<PermissionsDbContext>((sp, o) => PermissionsDbContext.Configure(o, sp.GetRequiredService<IConfiguration>().GetConnectionString("Qpi")
             ?? throw new InvalidOperationException("Connection string 'Qpi' is missing.")));
-        services.AddHostedService<PermissionsMigrator>();
 
         services.AddDomainEventHandlers(typeof(Qpi.Permissions.Events.AssemblyMarker).Assembly);
 
@@ -29,5 +27,15 @@ public static class PermissionsModuleExtensions
         services.AddScoped<IAdminGuardService, AdminGuardService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Applies the Permissions module's pending migrations to its <c>permissions</c> schema. Run by <c>Qpi.MigrationsRunner</c>,
+    /// never at app startup.
+    /// </summary>
+    public static async Task MigratePermissionsDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<PermissionsDbContext>().Database.MigrateAsync(ct);
     }
 }

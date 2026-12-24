@@ -48,7 +48,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 5. **Given** a password that breaks the [password policy](#password-policy), **when** a visitor signs up, **then** the response is `400` with a `problem+json` body listing every broken rule.
 6. **Given** a missing or invalid `tenantName` (2–64 characters, Latin letters, digits, spaces and `- _ . & '` only; F-004), **when** a visitor signs up, **then** the response is `400`, and no user is created.
 7. **Given** a `tenantName` whose slug is already taken, **when** a visitor signs up, **then** the response is `409` with a detailed "tenant name already taken" error, and no user is created (F-004).
-8. **Given** an empty database, **when** the app starts locally, **then** migrations create the module schemas in `qpi`.
+8. **Given** an empty database, **when** `Qpi.MigrationsRunner` runs locally, **then** migrations create the module schemas in `qpi`. The API itself never migrates.
 
 ## Domain model
 

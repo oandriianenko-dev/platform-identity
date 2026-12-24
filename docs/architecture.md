@@ -76,7 +76,7 @@ Each domain module has up to six projects:
 | `Tokens/`, `AspNetIdentity/` | Token issuing; ASP.NET Core Identity plug-ins (password hasher, validator, normalizer) | `Qpi.Identity.Services` |
 | `Entities/`, `Configurations/` | EF entities and their `IEntityTypeConfiguration`s | `.DataAccess` |
 | `Design/` | The design-time DbContext factory for `dotnet ef` | `.DataAccess` |
-| `Hosting/`, `Startup/` | Hosted services run at startup (migrators, catalogue sync) and the steps they call | `.DI`, `Qpi.Facade.DI`, `Qpi.Facade.Services` |
+| `Startup/` | Steps that prepare data before the app runs (the permission catalogue sync), called by `Qpi.MigrationsRunner` | `Qpi.Facade.Services` |
 | `Defaults/` | Seed data such as the default roles | `.Events` |
 | `Authorization/`, `RateLimiting/` | Pipeline pieces: permission attributes, handlers, middleware; rate-limit policy names | `Qpi.Facade.Controllers` |
 | `Setup/` | Host configuration classes (JWT validation, OpenAPI) | `Qpi.Api` |
@@ -107,6 +107,7 @@ A new kind of helper gets a new folder named after its role; it doesn't go in th
 platform-identity/
 ├── src/
 │   ├── Qpi.Api/                         host only: Program.cs, middleware, JWT setup, registrations
+│   ├── Qpi.MigrationsRunner/            console app: applies every module's migrations, then seeds (the API never migrates)
 │   ├── Facade/
 │   │   ├── Qpi.Facade.Contracts/        IAccountFacade, ITenantFacade, IPermissionFacade; request/response models; PermissionCodes
 │   │   ├── Qpi.Facade.Services/         facade implementations
@@ -157,11 +158,14 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(SignUpController).Assembly);  // controllers live in Qpi.Facade.Controllers
 ```
 
+**Migrations and seeding** are a separate step, never part of app startup: `Qpi.MigrationsRunner` (a console app) applies each module's migrations to its own schema in `qpi`, then runs the seeding steps (today: the permission catalogue from `PermissionCodes`). Both are idempotent. Locally run it before the API; in a deployment it runs once as its own task before the new API version starts. Integration tests call the same `DatabaseSetup.RunAsync` for each test database.
+
 **Dependency rules (Proposed):**
 
 | Project | May reference |
 |---|---|
 | `Qpi.Api` | `Qpi.Facade.Controllers`, `Qpi.Facade.DI`, every module's `.DI`, `Qpi.Events` (wiring only) |
+| `Qpi.MigrationsRunner` | every module's `.DI` (its `Migrate…DatabaseAsync`), `Qpi.Facade.DI` (`SeedPermissionCatalogueAsync`) |
 | `Qpi.Facade.Controllers` | `Qpi.Facade.Contracts` only |
 | `Qpi.Facade.DI` | `Qpi.Facade.Contracts`, `Qpi.Facade.Services`, `Qpi.Facade.Controllers` (to register the authorization handler) |
 | `Qpi.Facade.Services` | `Qpi.Facade.Contracts`, every module's `.Contracts` |
@@ -358,4 +362,4 @@ These docs still describe the old approach, and should be updated once the decis
 17. ~~Where do permission codes live?~~ **Answered:** `PermissionCodes` in `Qpi.Facade.Contracts`. The Permissions module can't reference it (it's isolated), so see Q20.
 18. ~~How is the facade registered?~~ **Answered:** `AddFacade()` in `Qpi.Facade.DI`. `Program.cs` bootstraps everything.
 19. ~~Events as the one exception to isolation.~~ **Answered:** allowed. A module's `.Events` may reference the `.Events.Contracts` of the modules whose events it handles; that's the only cross-module reference. Original question: In-memory events (decided in F-001) need `Qpi.Tenants.Events` to reference `Qpi.Identity.Events.Contracts` to know what `UserRegistered` looks like. Is that reference allowed as the single exception? The alternative is for `Qpi.Facade.Services` to handle events and call the target module, but then the facade gains business logic and becomes a mediator.
-20. ~~Permission codes in two places.~~ **Answered: (b)**, the facade passes the catalogue to the Permissions module at startup. Original question: The Permissions module needs the codes too (default roles grant them, and it stores them). Since it can't see `Qpi.Facade.Contracts`, either (a) it keeps its own list and a unit test checks that both lists match, or (b) the facade passes the catalogue to the Permissions module at startup (for example `IPermissionService.SyncCatalogue(PermissionCodes.All)`), so the Permissions module never hard-codes codes. (b) keeps one source of truth.
+20. ~~Permission codes in two places.~~ **Answered: (b)**, the facade passes the catalogue to the Permissions module, as a seeding step of `Qpi.MigrationsRunner`. Original question: The Permissions module needs the codes too (default roles grant them, and it stores them). Since it can't see `Qpi.Facade.Contracts`, either (a) it keeps its own list and a unit test checks that both lists match, or (b) the facade passes the catalogue to the Permissions module at startup (for example `IPermissionService.SyncCatalogue(PermissionCodes.All)`), so the Permissions module never hard-codes codes. (b) keeps one source of truth.

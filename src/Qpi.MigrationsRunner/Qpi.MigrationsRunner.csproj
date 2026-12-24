@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <!-- One source of truth for the connection string: the API's settings files, copied next to the runner. -->
+  <ItemGroup>
+    <Content Include="..\Qpi.Api\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Qpi.Api\appsettings.Development.json" Link="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Qpi.Api\appsettings.Local.json" Link="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest"
+             Condition="Exists('..\Qpi.Api\appsettings.Local.json')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Identity\Qpi.Identity.DI\Qpi.Identity.DI.csproj" />
+    <ProjectReference Include="..\Tenants\Qpi.Tenants.DI\Qpi.Tenants.DI.csproj" />
+    <ProjectReference Include="..\Permissions\Qpi.Permissions.DI\Qpi.Permissions.DI.csproj" />
+    <ProjectReference Include="..\Facade\Qpi.Facade.DI\Qpi.Facade.DI.csproj" />
+  </ItemGroup>
+
+</Project>

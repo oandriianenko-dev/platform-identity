@@ -22,6 +22,7 @@ public sealed class DependencyRulesTests
             { "Qpi.Facade.DI", ["Qpi.Facade.Contracts", "Qpi.Facade.Services", "Qpi.Facade.Controllers"] },
             { "Qpi.Events.Contracts", [] },
             { "Qpi.Events", ["Qpi.Events.Contracts"] },
+            { "Qpi.MigrationsRunner", [.. Modules.Select(m => $"Qpi.{m}.DI"), "Qpi.Facade.DI"] },
         };
 
         foreach (var m in Modules)

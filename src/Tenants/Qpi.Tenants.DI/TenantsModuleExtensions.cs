@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Qpi.Events;
 using Qpi.Tenants.Contracts;
 using Qpi.Tenants.DataAccess;
-using Qpi.Tenants.DI.Hosting;
 using Qpi.Tenants.Services;
 
 namespace Qpi.Tenants.DI;
@@ -16,7 +15,6 @@ public static class TenantsModuleExtensions
         // Configuration is read when services are resolved, so test hosts can override it.
         services.AddDbContext<TenantsDbContext>((sp, o) => TenantsDbContext.Configure(o, sp.GetRequiredService<IConfiguration>().GetConnectionString("Qpi")
             ?? throw new InvalidOperationException("Connection string 'Qpi' is missing.")));
-        services.AddHostedService<TenantsMigrator>();
 
         services.AddDomainEventHandlers(typeof(Qpi.Tenants.Events.AssemblyMarker).Assembly);
 
@@ -27,5 +25,15 @@ public static class TenantsModuleExtensions
         services.AddScoped<ITenantMembersService, TenantMembersService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Applies the Tenants module's pending migrations to its <c>tenants</c> schema. Run by <c>Qpi.MigrationsRunner</c>,
+    /// never at app startup.
+    /// </summary>
+    public static async Task MigrateTenantsDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<TenantsDbContext>().Database.MigrateAsync(ct);
     }
 }

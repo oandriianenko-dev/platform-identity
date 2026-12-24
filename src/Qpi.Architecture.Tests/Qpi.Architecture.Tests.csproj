@@ -36,6 +36,7 @@
     <ProjectReference Include="..\Facade\Qpi.Facade.Controllers\Qpi.Facade.Controllers.csproj" />
     <ProjectReference Include="..\Facade\Qpi.Facade.DI\Qpi.Facade.DI.csproj" />
     <ProjectReference Include="..\Qpi.Api\Qpi.Api.csproj" />
+    <ProjectReference Include="..\Qpi.MigrationsRunner\Qpi.MigrationsRunner.csproj" />
   </ItemGroup>
 
 </Project>
