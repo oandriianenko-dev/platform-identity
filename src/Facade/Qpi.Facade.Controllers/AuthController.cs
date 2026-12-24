@@ -6,7 +6,7 @@ using Qpi.Facade.Controllers.Authorization;
 
 namespace Qpi.Facade.Controllers;
 
-/// <summary>Login and logout (F-002). Refreshing tokens is F-003.</summary>
+/// <summary>Login and logout (F-002), refreshing tokens (F-003).</summary>
 /// <param name="auth">Authentication use cases.</param>
 [ApiController, Route("api/v1/auth")]
 [Consumes("application/json")]
@@ -42,6 +42,35 @@ public sealed class AuthController(IAuthFacade auth) : ControllerBase
         catch (AccountLockedException ex)
         {
             return Problem(ex.Message, statusCode: StatusCodes.Status423Locked, title: "Account locked");
+        }
+    }
+
+    /// <summary>Exchange a refresh token for new tokens.</summary>
+    /// <remarks>
+    /// Anonymous: the refresh token is the credential. Returns a new access token (10 minutes) and a new refresh token
+    /// (7 days from now); the presented refresh token stops working. Each refresh token works once: presenting one that
+    /// was already used counts as theft and logs you out everywhere that login session reached, so only one client (or
+    /// browser tab) at a time should refresh. Tokens carry no tenant, so leaving a tenant doesn't affect refreshing.
+    /// </remarks>
+    /// <param name="request">The refresh token from the last login or refresh.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <response code="200">The new tokens.</response>
+    /// <response code="400">The refresh token is missing or the body isn't valid JSON. <c>errors</c> lists the problems.</response>
+    /// <response code="401">The refresh token is unknown, expired, revoked (logged out) or was already used. An already
+    /// used token also revokes every token of its login session, so the client must log in again.</response>
+    [HttpPost("refresh"), AllowAnonymous]
+    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+    public async Task<IActionResult> Refresh(RefreshRequest request, CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await auth.RefreshAsync(request, ct));
+        }
+        catch (InvalidRefreshTokenException ex)
+        {
+            return Problem(ex.Message, statusCode: StatusCodes.Status401Unauthorized, title: "Invalid refresh token");
         }
     }
 

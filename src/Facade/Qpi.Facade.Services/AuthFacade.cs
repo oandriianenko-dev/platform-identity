@@ -1,6 +1,7 @@
 using Qpi.Facade.Contracts;
 using Qpi.Identity.Contracts;
 using InvalidCredentialsException = Qpi.Facade.Contracts.InvalidCredentialsException;
+using InvalidRefreshTokenException = Qpi.Facade.Contracts.InvalidRefreshTokenException;
 
 namespace Qpi.Facade.Services;
 
@@ -20,6 +21,19 @@ internal sealed class AuthFacade(IAuthService auth, ISigningKeys signingKeys) : 
         catch (UserLockedOutException ex)
         {
             throw new AccountLockedException(ex.LockoutEnd);
+        }
+    }
+
+    public async Task<LoginResponse> RefreshAsync(RefreshRequest request, CancellationToken ct)
+    {
+        try
+        {
+            var result = await auth.RefreshAsync(request.RefreshToken, ct);
+            return new LoginResponse(result.AccessToken, result.RefreshToken, result.ExpiresIn);
+        }
+        catch (Identity.Contracts.InvalidRefreshTokenException)
+        {
+            throw new InvalidRefreshTokenException();
         }
     }
 
