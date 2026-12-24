@@ -2,7 +2,7 @@
 
 The decisions that apply to every feature in this repo. Feature specs in [features/](features/) assume these and only describe their own part.
 
-Sources: `instructions.md` and the developer's answers to the first round of questions. Anything marked **Proposed** is a suggestion still waiting for confirmation. Anything marked **Open** is listed under [Open questions](#open-questions).
+Sources: `instructions.md` and the developer's answers to the first round of questions. F-001 to F-005 are implemented as described here; if code and this document disagree, that's a bug in one of them. Anything marked **Proposed** is a suggestion still waiting for confirmation. Anything marked **Open** is listed under [Open questions](#open-questions).
 
 ## Decisions
 
@@ -10,11 +10,14 @@ Sources: `instructions.md` and the developer's answers to the first round of que
 |---|---|
 | Runtime | .NET 10, ASP.NET Core |
 | Shape | **Pure REST API.** No Razor pages and no server-rendered UI. A separate SPA renders sign-up, sign-in and everything else. |
-| Sign-in | `POST /login` with email and password returns an access token and a refresh token. There is no OIDC redirect flow. |
+| Sign-in | `POST /api/v1/auth/login` with email and password returns an access token (RS256 JWT, 10 minutes) and a refresh token (7 days, rotated by `POST /api/v1/auth/refresh`). There is no OIDC redirect flow. |
 | Data access | Entity Framework Core |
 | Users and passwords | ASP.NET Core Identity in API-only mode (Q5) |
 | Database | PostgreSQL, database **`qpi`** (Quorum Platform Identity), always lower case |
-| Local database | Local Postgres with the default username and password |
+| Local database | Local Postgres, user `postgres`; the connection string is in `src/Qpi.Api/appsettings.Development.json` |
+| Migrations and seeding | **A separate step, never at app startup:** the `Qpi.MigrationsRunner` console app applies every module's migrations, then seeds (see [Migrations and seeding](#migrations-and-seeding)) |
+| API documentation | OpenAPI generated from XML doc comments, shown with Scalar at `/docs` outside Production; must be kept complete (see [API documentation](#api-documentation)) |
+| Tests | xUnit v3. Unit tests for pure logic; integration tests through the real API on a Testcontainers PostgreSQL, one database per test (see [Testing](#testing)) |
 | Architecture | Modular monolith: one vertical slice per domain module, with horizontal projects inside each slice (see below) |
 | Users and tenants | Many-to-many: a user can belong to many tenants, and a tenant has many users |
 | Sign-up | Self-service. Signing up creates the user **and** their own tenant (through events), and the user becomes that tenant's **`quorum:admin`**. |
@@ -41,17 +44,17 @@ HTTP ─► Qpi.Api (host) ─► Facade.Controllers ─► Facade.Services ─�
 ```
 
 - **Domain modules are inner modules and stay isolated from each other.** Controllers never call them directly, and no domain module references another module's `.Contracts`. Only `Qpi.Facade.Services` sees module contracts, and it does all composition across modules.
-- **The Facade** (Facade pattern) is the only way HTTP reaches the modules. It has three projects:
+- **The Facade** (Facade pattern) is the only way HTTP reaches the modules. It has four projects:
   - `Qpi.Facade.Contracts` holds facade interfaces and API request/response models;
   - `Qpi.Facade.Services` implements them on top of the modules;
   - `Qpi.Facade.Controllers` holds the ASP.NET Core controllers, which use only `Facade.Contracts`;
   - `Qpi.Facade.DI` holds `AddFacade()`.
 - **Permissions are checked on controllers** with attributes (`[HasPermission(...)]`), before any facade code runs. See [Authorization](#authorization).
-- **`Qpi.Api` is only the host:** `Program.cs`, middleware, authentication setup, and registering the modules and the facade.
+- **`Qpi.Api` is only the host:** `Program.cs`, middleware, authentication and OpenAPI setup, and registering the modules and the facade. It never changes the database schema.
 
 ## Project structure
 
-Each domain module has up to six projects:
+Each domain module has up to seven projects:
 
 | Project | Contains |
 |---|---|
@@ -60,7 +63,8 @@ Each domain module has up to six projects:
 | **`<Module>.DataAccess`** | The module's DbContext, entities, EF configurations and migrations, for its own schema. All modules use the same connection string (one `qpi` database); the project exists to separate concerns. |
 | **`<Module>.Events.Contracts`** | The events this module **publishes** (for example `UserRegistered` in `Qpi.Identity.Events.Contracts`). Other modules may reference it. |
 | **`<Module>.Events`** | **Event handlers:** services that react to events (this module's own or other modules') and perform business logic. Each one implements `IEventHandler<TEvent>` and `IDomainEventsHandler`, for example `UserRegisteredHandler` in `Qpi.Tenants.Events`. |
-| **`<Module>.DI`** | One extension method that registers the whole module in DI, including its event handlers, for example `services.AddIdentityModule(configuration)`. |
+| **`<Module>.DI`** | One extension method that registers the whole module in DI, including its event handlers, for example `services.AddIdentityModule(configuration)`, and `Migrate<Module>DatabaseAsync()`, which `Qpi.MigrationsRunner` calls. |
+| **`<Module>.Tests`** | The module's unit and integration tests (see [Testing](#testing)). |
 
 **A module with no events skips `.Events.Contracts` and `.Events`.** It adds them when it first publishes or handles an event.
 
@@ -91,17 +95,21 @@ A new kind of helper gets a new folder named after its role; it doesn't go in th
 
 | Project | Contains |
 |---|---|
-| **`Qpi.Facade.Contracts`** | Facade interfaces (`IAccountFacade`, `ITenantFacade`, `IPermissionFacade`), API request and response models, `PermissionCodes` (the permission code constants used by `[HasPermission]`) |
+| **`Qpi.Facade.Contracts`** | Facade interfaces (`IAccountFacade`, `IAuthFacade`, `ITenantFacade`, `IPermissionFacade`), API request and response models, facade exceptions, `PermissionCodes` (the permission code constants used by `[HasPermission]`). Fully XML-documented: it's the API docs. |
 | **`Qpi.Facade.Services`** | Facade implementations: map requests to module parameters, call module services, map results to responses. Mapping is **hand-written**. |
-| **`Qpi.Facade.Controllers`** | ASP.NET Core controllers, the `HasPermission` attribute and the authorization handler behind it |
-| **`Qpi.Facade.DI`** | `AddFacade()`: registers the facade services and the permission authorization (policy provider, handler) |
+| **`Qpi.Facade.Controllers`** | ASP.NET Core controllers, `[HasPermission]` / `[HasPlatformPermission]` with their policy provider and handlers, the tenant membership middleware. Fully XML-documented. |
+| **`Qpi.Facade.DI`** | `AddFacade()`: registers the facade services and the permission authorization (policy provider, handlers); `SeedPermissionCatalogueAsync()`, which `Qpi.MigrationsRunner` calls |
+| **`Qpi.Facade.Tests`** | Pipeline tests through the whole API (membership middleware, permissions, the sign-up → login → `quorum:admin` chain) and the API docs tests |
 
-**Shared projects:**
+**Shared and tooling projects:**
 
 | Project | Contains |
 |---|---|
 | **`Qpi.Events.Contracts`** | `IEvent`, `IEventHandler<TEvent>`, the `IDomainEventsHandler` marker, `IEventPublisher` |
 | **`Qpi.Events`** | The in-memory dispatcher (`Channel<T>` + `BackgroundService`), and registering every `IDomainEventsHandler` found in a module's assembly |
+| **`Qpi.MigrationsRunner`** | Console app: `DatabaseSetup.RunAsync` applies every module's migrations, then seeds. See [Migrations and seeding](#migrations-and-seeding). |
+| **`Qpi.Tests.Common`** | Shared test infrastructure: `PostgresFixture` (Testcontainers), `QpiApiFactory`, `TestJwt` |
+| **`Qpi.Architecture.Tests`** | Checks every project's references against the [dependency rules](#dependency-rules) |
 
 ```
 platform-identity/
@@ -109,11 +117,11 @@ platform-identity/
 │   ├── Qpi.Api/                         host only: Program.cs, middleware, JWT setup, registrations
 │   ├── Qpi.MigrationsRunner/            console app: applies every module's migrations, then seeds (the API never migrates)
 │   ├── Facade/
-│   │   ├── Qpi.Facade.Contracts/        IAccountFacade, ITenantFacade, IPermissionFacade; request/response models; PermissionCodes
+│   │   ├── Qpi.Facade.Contracts/        IAccountFacade, IAuthFacade, ITenantFacade, IPermissionFacade; models; exceptions; PermissionCodes
 │   │   ├── Qpi.Facade.Services/         facade implementations
-│   │   ├── Qpi.Facade.Controllers/      controllers, [HasPermission], authorization handler
-│   │   ├── Qpi.Facade.DI/               AddFacade()
-│   │   └── Qpi.Facade.Tests/            pipeline tests (membership middleware, permissions)
+│   │   ├── Qpi.Facade.Controllers/      controllers, [HasPermission], authorization handlers, membership middleware
+│   │   ├── Qpi.Facade.DI/               AddFacade(), SeedPermissionCatalogueAsync()
+│   │   └── Qpi.Facade.Tests/            pipeline tests, API docs tests
 │   ├── Identity/
 │   │   ├── Qpi.Identity.Contracts/
 │   │   ├── Qpi.Identity.Services/
@@ -142,8 +150,6 @@ platform-identity/
 │   └── Qpi.Architecture.Tests/          checks the dependency rules below
 ```
 
-The `Qpi.` prefix is **Proposed**.
-
 **Host wiring:** `Program.cs` bootstraps everything: the event plumbing, each module's `.DI`, and `Qpi.Facade.DI`.
 
 ```csharp
@@ -155,12 +161,22 @@ builder.Services
     .AddFacade();                                          // Qpi.Facade.DI: facade services + permission authorization
 
 builder.Services.AddControllers()
-    .AddApplicationPart(typeof(SignUpController).Assembly);  // controllers live in Qpi.Facade.Controllers
+    .AddApplicationPart(typeof(HasPermissionAttribute).Assembly);  // controllers live in Qpi.Facade.Controllers
+builder.Services.AddQpiOpenApi();                              // API docs, see Setup/OpenApiSetup.cs
+// + JWT bearer validation (Setup/JwtBearerSetup.cs), a fallback policy requiring authentication, the sign-up rate limiter
+
+app.UseRouting();              // route values ({tenantId}) are known from here on
+app.UseRateLimiter();          // [EnableRateLimiting] → 429
+app.UseAuthentication();       // the user (sub) is known from here on
+app.UseTenantMembership();     // not a member of {tenantId} → 404
+app.UseAuthorization();        // [HasPermission] → 403
+app.MapControllers();
+// outside Production: /openapi/v1.json and the Scalar UI at /docs
 ```
 
-**Migrations and seeding** are a separate step, never part of app startup: `Qpi.MigrationsRunner` (a console app) applies each module's migrations to its own schema in `qpi`, then runs the seeding steps (today: the permission catalogue from `PermissionCodes`). Both are idempotent. Locally run it before the API; in a deployment it runs once as its own task before the new API version starts. Integration tests call the same `DatabaseSetup.RunAsync` for each test database.
+Nothing in `Program.cs` touches the database schema: that's [`Qpi.MigrationsRunner`](#migrations-and-seeding).
 
-**Dependency rules (Proposed):**
+### Dependency rules
 
 | Project | May reference |
 |---|---|
@@ -176,11 +192,13 @@ builder.Services.AddControllers()
 | `<Module>.Services` | own `.Contracts`, `.DataAccess`, `.Events.Contracts` (to publish). **Nothing from other modules.** |
 | `<Module>.Events` | own `.DataAccess`, `.Contracts` and `.Events.Contracts` (to publish after commit); other modules' `.Events.Contracts` (the events it handles), `Qpi.Events.Contracts` |
 | `<Module>.DI` | all of its own module's projects, `Qpi.Events.Contracts`, `Qpi.Events` (to register its event handlers) |
+| `<Module>.Tests`, `Qpi.Facade.Tests` | the projects they test, other modules' `.Contracts` / `.Events.Contracts` (for fakes and events), `Qpi.Tests.Common` (not checked by the architecture test) |
+| `Qpi.Tests.Common` | `Qpi.Api` (to host it), `Qpi.MigrationsRunner` (to set up each test database) |
 
 - Controllers know only facade interfaces and API models. They never see a module's DTOs, services or DbContext.
 - **Domain modules are isolated:** no module references the Facade, or any project of another module. The only exception is events: a module's `.Events` references the `.Events.Contracts` of the modules whose events it handles (Q19).
 - `.Services` and `.Events` don't reference each other. When the same business logic is needed both from an API call and from an event, it lives in a service, and the handler calls that service through its module's `.Contracts`.
-- Implementations stay `internal`; each `.DI` project can see its module's internals to register them.
+- Implementations stay `internal`; each `.DI` project can see its module's internals to register them, and test projects can see every project's internals (`InternalsVisibleTo` in `Directory.Build.props`).
 - An architecture test (`src/Qpi.Architecture.Tests`) checks every project's assembly references against this table and fails CI if a rule is broken.
 
 ## Communication between modules
@@ -198,12 +216,13 @@ Each module commits **only its own schema** in its own transaction. No transacti
 - **Handlers** implement `IEventHandler<TEvent>` (what they handle) and `IDomainEventsHandler` (a marker, so the module's `.DI` can register them all by scanning the assembly). They contain business logic and may use their own module's DbContext.
 - The dispatcher resolves every `IEventHandler<UserRegistered>` from DI, so several modules can react to the same event without the publisher knowing about them.
 - **Publish after commit, never before.** Otherwise a handler could act on a change that's later rolled back.
-- **Dispatch (Proposed):** `IEventPublisher` writes events to an in-process `Channel<T>`. A `BackgroundService` reads them and runs each handler in its own DI scope, so with its own DbContext, connection and transaction. The HTTP request doesn't wait for handlers.
+- **Dispatch:** `IEventPublisher` writes events to an in-process `Channel<T>`. A `BackgroundService` reads them and runs each handler in its own DI scope, so with its own DbContext, connection and transaction. The HTTP request doesn't wait for handlers.
 - **Handlers must cope with the same event twice.** For example, "create the tenant for this user" first checks whether it already exists. That's cheap now, and required if events later move to an outbox or RabbitMQ.
 - **Retries:** a few in-memory retries with a short backoff; then the failure is logged with the event payload.
-- **Library (Proposed):** a small hand-written dispatcher (about 50 lines). MediatR now needs a commercial licence for many uses; source-generated `Mediator` or Wolverine are alternatives if a library is wanted.
+- **Library:** none; a small hand-written dispatcher in `Qpi.Events`. MediatR now needs a commercial licence for many uses; source-generated `Mediator` or Wolverine are alternatives if a library is wanted later.
+- **Tests** wait for handlers with `QpiApiFactory.WhenEventsHandledAsync()`, which completes when no event is queued or running, including events that handlers publish.
 
-**Example:**
+**Example** (simplified; the real handler calls `ITenantService.CreateAsync` from its module's `.Contracts`):
 
 ```csharp
 // Qpi.Events.Contracts
@@ -313,7 +332,7 @@ Permissions are checked on **controllers and actions with attributes**, on every
 public Task<IActionResult> RemoveMember(Guid tenantId, Guid userId, CancellationToken ct) => ...;
 ```
 
-**How it works (Proposed):**
+**How it works:**
 
 | Piece | Project | Role |
 |---|---|---|
@@ -321,11 +340,48 @@ public Task<IActionResult> RemoveMember(Guid tenantId, Guid userId, Cancellation
 | `PermissionPolicyProvider` (`IAuthorizationPolicyProvider`) | `Qpi.Facade.Controllers` | Builds a policy on the fly for any `permission:*` name, so there's no need to register one policy per permission |
 | `PermissionAuthorizationHandler` | `Qpi.Facade.Controllers` | Reads `sub` from the token and `{tenantId}` from the route, and asks `IPermissionFacade.HasPermissionAsync(userId, tenantId, code)` |
 | `IPermissionFacade` → `IPermissionService` | Facade → Permissions module | Resolves the member's role and its permissions. **No caching for now** (F-005): one query per check. |
+| `HasPlatformPermissionAttribute(string code)` + its handler | `Qpi.Facade.Controllers` | The same for platform-wide codes (`platform-permission:<code>`); granted to user IDs in `PlatformAdmins:UserIds` |
+| `TenantMembershipMiddleware` (`UseTenantMembership()`) | `Qpi.Facade.Controllers` | Runs between authentication and authorization on endpoints with a `{tenantId}` route parameter: not a member → `404` (F-002) |
 
 - The handler goes through `IPermissionFacade`, so controllers still depend only on `Facade.Contracts`.
 - **No valid token → `401`. Valid token without the permission → `403`.** A user who isn't a member of the route's `{tenantId}` gets `404` from the membership middleware before `HasPermission` runs (F-002).
 - **Platform endpoints** (`/api/v1/platform/...`) use `[HasPlatformPermission(code)]` instead. It checks only the user, not a tenant, and is granted to `platform:admin` (see [F-005](features/F-005-permission-matrix.md#platform-admin)).
 - `[AllowAnonymous]` marks the few public endpoints (sign-up, login, refresh). Every other endpoint requires authentication by default (a fallback policy in `Qpi.Api`).
+
+## Migrations and seeding
+
+The database schema is changed by one thing only: **`Qpi.MigrationsRunner`**, a console app. The API never migrates or seeds at startup, so several API instances can start at once without racing each other, and a deployment applies schema changes once, as its own step.
+
+- **What it does:** `DatabaseSetup.RunAsync(connectionString)` registers the modules as the API does, calls each module's `Migrate<Module>DatabaseAsync()` (Identity, Tenants, Permissions; each migrates only its own schema, with its own `__ef_migrations_history` table), then runs the seeding steps. Today there is one: `SeedPermissionCatalogueAsync()` passes `PermissionCodes.All` to the Permissions module (Q20). Both steps are idempotent, so running it again is safe.
+- **Configuration:** `ConnectionStrings:Qpi`, read from the API's own `appsettings*.json` (copied next to the runner at build time), the environment (`ConnectionStrings__Qpi`) or the command line. Exit code `0` on success, `1` on failure, so a pipeline can stop on it.
+- **Locally:** `dotnet run --project src/Qpi.MigrationsRunner`, then start the API. Run it again after pulling new migrations.
+- **In a deployment:** a one-off task (ECS task, Kubernetes Job) that runs before the new API version starts.
+- **In tests:** `QpiApiFactory` calls the same `DatabaseSetup.RunAsync` for each test database before the API starts, so tests use exactly what deployments use.
+- **Adding a migration** (one DbContext per module): `dotnet ef migrations add <Name> -p src/<Module>/Qpi.<Module>.DataAccess -s src/Qpi.Api -c <Module>DbContext -o Migrations`. `dotnet ef` uses the design-time factory in the module's `Design/` folder.
+- **Adding seed data:** a seeding step lives with the code that owns the data (as the catalogue sync lives in the facade), is exposed from that project's `.DI`, is idempotent, and is called from `DatabaseSetup` after the migrations.
+
+## Testing
+
+| Kind | Where | What it uses |
+|---|---|---|
+| **Unit** | `<Module>.Tests/Unit/` | Pure logic (rules, policies, facades with fakes). No host, no database. |
+| **Integration** | `<Module>.Tests/Integration/`, `Qpi.Facade.Tests/Integration/` | The real API in memory (`WebApplicationFactory<Program>`) on a real PostgreSQL |
+| **Architecture** | `Qpi.Architecture.Tests` | Project references against the [dependency rules](#dependency-rules) |
+
+**Integration test database:**
+- **Testcontainers** (`Testcontainers.PostgreSql`) starts one `postgres:17-alpine` container per test project (`PostgresFixture`, an xUnit assembly fixture). Docker must be running.
+- **One database per test:** each test creates its own `QpiApiFactory`, which gets a new `qpi_test_<guid>` database in that container, migrated and seeded by `DatabaseSetup.RunAsync` before the API starts. Tests never share data, so they run in parallel in any order, and **nothing needs clearing**: the databases disappear with the container at the end of the run.
+- **The factory** also sets a fake clock (`FakeTimeProvider`, moved with `api.Clock.Advance(...)`; token validation reads it too), the test signing key, and helpers: `CreateClientFor(userId)` (a client with a `TestJwt` token), `PublishAndWaitAsync(event)`, `WhenEventsHandledAsync()`, `WithScopeAsync(...)`.
+
+**Test data**, in order of preference:
+1. Through the real API: sign up, log in, call endpoints with the real token.
+2. By publishing an event as another module would (`UserRegistered`, `TenantCreated`), which runs the real handlers.
+3. Directly through a DbContext or SQL, only where no API exists yet (for example adding a second member before invitations, F-006).
+4. A test double in `Fakes/` for another module's contract, when a module is tested on its own.
+
+## API documentation
+
+The API documentation is generated from the code and must be complete; the rules are in the README's "API documentation" section. In short: XML doc comments on every endpoint, response, DTO and property in `Qpi.Facade.Contracts` and `Qpi.Facade.Controllers` (missing ones fail the build); `src/Qpi.Api/Setup/OpenApiSetup.cs` adds the pipeline's shared responses (`401`, `403`, `404`, `429`) and the Bearer scheme; `ApiDocsTests` fail if the generated document lacks a description. It's served at `/openapi/v1.json` and `/docs` outside Production.
 
 ## Conventions taken from the README
 
@@ -347,7 +403,7 @@ These docs still describe the old approach, and should be updated once the decis
 2. ~~Where do HTTP endpoints live?~~ **Answered:** in `Qpi.Facade.Controllers` (ASP.NET Core controllers). `Qpi.Api` is only the host.
 3. ~~What happened to `.Client`?~~ **Answered:** dropped. Other services call the HTTP API directly.
 4. ~~Shared kernel.~~ **Answered:** none for now. Errors are exceptions declared in `Facade.Contracts` ([Facade](#facade)), and UUIDv7 comes from `Guid.CreateVersion7()`. A shared project is added only when real duplication shows up.
-5. ~~ASP.NET Core Identity.~~ **Answered:** used in API-only mode (`AddIdentityCore`: `UserManager`, password hasher, lockout; no cookies or UI). **Proposed:** the Identity DbContext derives from `IdentityUserContext<User, Guid>`, which has no Identity role tables, because roles live in the Permissions module.
+5. ~~ASP.NET Core Identity.~~ **Answered:** used in API-only mode (`AddIdentityCore`: `UserManager`, password hasher, lockout; no cookies or UI). The Identity DbContext derives from `IdentityUserContext<User, Guid>`, which has no Identity role tables, because roles live in the Permissions module.
 6. ~~How do other services check permissions?~~ **Answered in F-005:** on every request, each Quorum service calls Identity (`GET /api/v1/tenants/{tenantId}/me/permissions` with the user's token). No caching for now; Redis caching later.
 7. ~~Single sign-on.~~ **Answered:** out of scope for now. Users log in to the Portal and to quorum-app separately.
 8. ~~Events and Redis now or later?~~ **Answered:** later. The first version uses in-memory events between modules, keeps lockout in Postgres and caches nothing. RabbitMQ and Redis come with their own features.
