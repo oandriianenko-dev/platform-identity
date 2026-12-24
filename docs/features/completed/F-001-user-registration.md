@@ -7,9 +7,9 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | **Status** | Draft |
 | **Parent issue** | TBD |
 | **Other parts** | The SPA that renders the sign-up form |
-| **Depends on** | none: this is the first feature, and it also sets up the solution and the `qpi` database ([architecture](../architecture.md)) |
+| **Depends on** | none: this is the first feature, and it also sets up the solution and the `qpi` database ([architecture](../../architecture.md)) |
 | **Followed by** | [F-004](F-004-tenant-management.md): creating the tenant when `UserRegistered` arrives; [F-005](F-005-permission-matrix.md): creating the tenant's permission matrix and making the new user `quorum:admin` when `TenantCreated` arrives |
-| **Decisions** | [architecture.md](../architecture.md), [Decisions](#decisions) below |
+| **Decisions** | [architecture.md](../../architecture.md), [Decisions](#decisions) below |
 | **Module** | Identity |
 
 ## Problem

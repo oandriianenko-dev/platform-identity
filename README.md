@@ -35,14 +35,12 @@ This repo is one of 10 repos that together make up **Quorum**, a multi-tenant qu
 - Manages **tenants, memberships, roles and each tenant's permission matrix**, and answers "what can this user do in this tenant?" on every request.
 - Later: tells other services when a tenant changes (RabbitMQ).
 
-**Implemented:** [F-001 sign-up](docs/features/F-001-user-registration.md), [F-002 authentication](docs/features/F-002-authentication.md), [F-003 refresh tokens](docs/features/F-003-refresh-tokens.md), [F-004 tenant management](docs/features/F-004-tenant-management.md), [F-005 permission matrix](docs/features/F-005-permission-matrix.md).
-
 ## Documentation
 
 | Where | What |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Every decision that applies to the whole repo: modules, layers, project and folder structure, dependency rules, events, authorization, migrations and seeding, testing, API documentation rules |
-| [`docs/features/`](docs/features/) | One spec per feature: scope, acceptance criteria, API, data model, decisions |
+| [`docs/features/`](docs/features/) | One spec per feature: scope, acceptance criteria, API, data model, decisions. Implemented ones move to [`completed/`](docs/features/completed/). |
 | `/docs` on the running API | The API reference, generated from the code (see below) |
 
 ## Technologies
@@ -79,9 +77,3 @@ Run the API and open **`/docs`** (for example `http://localhost:5100/docs`) for 
 2. Create or update the database: `dotnet run --project src/Qpi.MigrationsRunner`. It applies every module's migrations and seeds, then exits; the API never migrates at startup, so run it again after pulling new migrations. Details, and how to add a migration: [architecture.md, Migrations and seeding](docs/architecture.md#migrations-and-seeding).
 3. Run the API: `dotnet run --project src/Qpi.Api`. Sign up with `POST /api/v1/auth/sign-up`, then get tokens with `POST /api/v1/auth/login`.
 4. Run the tests: `dotnet test` (needs Docker running). How they're set up: [architecture.md, Testing](docs/architecture.md#testing).
-
-
-Coding & Execution Rules:
-• No Clarifying Questions: Never ask questions before writing code. If requirements are ambiguous, make the simplest, most standard assumption, state it in one bullet point at the top, and immediately output the code.
-• Strict Scope: Only build what I explicitly ask for. Do not refactor surrounding code, add unrequested abstractions, or build extra error-handling/logging layers unless requested.
-• Concise Output: Skip conversational filler, introductions, and summaries of what you just wrote. Output the minimal working code first. If there are optional next steps, list them in at most 2 short bullets at the very end—do not ask if I want you to do them.

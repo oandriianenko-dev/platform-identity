@@ -8,7 +8,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | **Parent issue** | TBD |
 | **Other parts** | The SPA (login form, keeps tokens); Quorum APIs (check tokens) |
 | **Depends on** | F-001 |
-| **Decisions** | [architecture.md](../architecture.md): pure API, `POST /login`, no OIDC; [Decisions](#decisions) below |
+| **Decisions** | [architecture.md](../../architecture.md): pure API, `POST /login`, no OIDC; [Decisions](#decisions) below |
 | **Module** | Identity |
 
 ## Problem

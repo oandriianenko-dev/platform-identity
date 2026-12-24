@@ -31,9 +31,9 @@ There is one module per domain. Each module owns its own Postgres schema inside 
 
 | Module | Schema | Owns | Features |
 |---|---|---|---|
-| **Identity** | `identity` | Users, credentials, sign-up, login, access and refresh tokens | [F-001](features/F-001-user-registration.md), [F-002](features/F-002-authentication.md), [F-003](features/F-003-refresh-tokens.md) |
-| **Tenants** | `tenants` | Tenants, memberships (user ↔ tenant) | [F-004](features/F-004-tenant-management.md) |
-| **Permissions** | `permissions` | Permissions, roles, the permission matrix, permission checks | [F-005](features/F-005-permission-matrix.md) |
+| **Identity** | `identity` | Users, credentials, sign-up, login, access and refresh tokens | [F-001](features/completed/F-001-user-registration.md), [F-002](features/completed/F-002-authentication.md), [F-003](features/completed/F-003-refresh-tokens.md) |
+| **Tenants** | `tenants` | Tenants, memberships (user ↔ tenant) | [F-004](features/completed/F-004-tenant-management.md) |
+| **Permissions** | `permissions` | Permissions, roles, the permission matrix, permission checks | [F-005](features/completed/F-005-permission-matrix.md) |
 
 ## Layers
 
@@ -258,9 +258,9 @@ internal sealed class UserRegisteredHandler(TenantsDbContext db, IEventPublisher
 
 **Delivery guarantee: at most once.** An event is lost if the process stops between the commit and the handler finishing (a deploy, a crash, an exhausted retry). That's accepted, because:
 - **Losses are accepted** at pet-project scale. What each lost event leaves behind, and why that's acceptable, is recorded in the feature that publishes it:
-  - `UserRegistered` lost → a user with no tenant. An admin of another tenant can invite them (F-006), or a platform admin can create a tenant for them ([F-004](features/F-004-tenant-management.md)).
-  - `TenantCreated` lost → a tenant with no roles, so its creator gets `403` everywhere. No automatic repair ([F-005](features/F-005-permission-matrix.md)).
-  - `TenantDeleted` / `MemberRemoved` lost → leftover rows in Permissions, harmless ([F-004](features/F-004-tenant-management.md)).
+  - `UserRegistered` lost → a user with no tenant. An admin of another tenant can invite them (F-006), or a platform admin can create a tenant for them ([F-004](features/completed/F-004-tenant-management.md)).
+  - `TenantCreated` lost → a tenant with no roles, so its creator gets `403` everywhere. No automatic repair ([F-005](features/completed/F-005-permission-matrix.md)).
+  - `TenantDeleted` / `MemberRemoved` lost → leftover rows in Permissions, harmless ([F-004](features/completed/F-004-tenant-management.md)).
 - The `IEventPublisher` interface stays the same if delivery is later upgraded to an outbox (at-least-once) or to RabbitMQ for a module extracted as its own service.
 
 ## Facade
@@ -324,7 +324,7 @@ public sealed class SignUpController(IAccountFacade accounts) : ControllerBase
 
 ## Authorization
 
-Permissions are checked on **controllers and actions with attributes**, on every request, against current data (permissions are not in the token; see [F-005](features/F-005-permission-matrix.md)).
+Permissions are checked on **controllers and actions with attributes**, on every request, against current data (permissions are not in the token; see [F-005](features/completed/F-005-permission-matrix.md)).
 
 ```csharp
 [HttpDelete("tenants/{tenantId:guid}/members/{userId:guid}")]
@@ -345,7 +345,7 @@ public Task<IActionResult> RemoveMember(Guid tenantId, Guid userId, Cancellation
 
 - The handler goes through `IPermissionFacade`, so controllers still depend only on `Facade.Contracts`.
 - **No valid token → `401`. Valid token without the permission → `403`.** A user who isn't a member of the route's `{tenantId}` gets `404` from the membership middleware before `HasPermission` runs (F-002).
-- **Platform endpoints** (`/api/v1/platform/...`) use `[HasPlatformPermission(code)]` instead. It checks only the user, not a tenant, and is granted to `platform:admin` (see [F-005](features/F-005-permission-matrix.md#platform-admin)).
+- **Platform endpoints** (`/api/v1/platform/...`) use `[HasPlatformPermission(code)]` instead. It checks only the user, not a tenant, and is granted to `platform:admin` (see [F-005](features/completed/F-005-permission-matrix.md#platform-admin)).
 - `[AllowAnonymous]` marks the few public endpoints (sign-up, login, refresh). Every other endpoint requires authentication by default (a fallback policy in `Qpi.Api`).
 
 ## Migrations and seeding

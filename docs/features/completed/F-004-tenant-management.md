@@ -9,7 +9,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | **Other parts** | The SPA (tenant list, slug-based URLs, settings, member list, "no tenant" screen); Quorum services (react to tenant changes later, architecture Q8) |
 | **Depends on** | F-001 (`UserRegistered` starts the first tenant); F-002 (tenant comes from the `{tenantId}` route parameter, checked per request) |
 | **Followed by** | [F-005](F-005-permission-matrix.md): handles `TenantCreated` (creates the tenant's permission matrix, makes `adminUserId` its `quorum:admin`), `TenantDeleted` and `MemberRemoved`; also defines the `platform:admin` role and `[HasPlatformPermission]` |
-| **Decisions** | [architecture.md](../architecture.md), [Decisions](#decisions) below |
+| **Decisions** | [architecture.md](../../architecture.md), [Decisions](#decisions) below |
 | **Module** | Tenants |
 
 ## Problem

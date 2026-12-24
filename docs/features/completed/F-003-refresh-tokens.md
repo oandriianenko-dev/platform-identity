@@ -8,7 +8,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | **Parent issue** | TBD |
 | **Other parts** | The SPA (keeps the refresh token in `localStorage`, renews the access token before it expires) |
 | **Depends on** | F-002 |
-| **Decisions** | [architecture.md](../architecture.md): custom implementation, no OIDC library; [Decisions](#decisions) below |
+| **Decisions** | [architecture.md](../../architecture.md): custom implementation, no OIDC library; [Decisions](#decisions) below |
 | **Module** | Identity |
 
 ## Problem

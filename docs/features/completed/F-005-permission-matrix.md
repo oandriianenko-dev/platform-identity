@@ -8,7 +8,7 @@ This spec covers **only this repo's part** of the feature. The overview across s
 | **Parent issue** | TBD |
 | **Other parts** | The SPA (role editor, hides actions the user can't do); Quorum services (ask Identity on every request) |
 | **Depends on** | F-004 (`TenantCreated`, `TenantDeleted`, `MemberRemoved`; memberships), F-002 (`{tenantId}` route, membership middleware) |
-| **Decisions** | [architecture.md](../architecture.md): permissions aren't in the token and are checked on every request; [Decisions](#decisions) below |
+| **Decisions** | [architecture.md](../../architecture.md): permissions aren't in the token and are checked on every request; [Decisions](#decisions) below |
 | **Module** | Permissions |
 
 ## Problem
@@ -153,7 +153,7 @@ Kept as small as possible: one fixed role, three permissions, no tables.
 
 **Roles belong to the route's tenant:** every endpoint that takes a `roleId` (`PUT`/`DELETE …/roles/{roleId}`, and `{ roleId }` in `PUT …/members/{userId}/role`) loads the role with `id = roleId AND tenant_id = {tenantId}`. If it isn't found, the response is `404`, so a role from another tenant looks the same as one that doesn't exist.
 
-**Checking a permission inside Identity:** controllers carry `[HasPermission("…")]`. The handler reads `sub` from the token and `{tenantId}` from the route, and asks `IPermissionFacade` → `IPermissionService` whether that member's role grants the permission. No cache: one query per check (see [architecture: Authorization](../architecture.md#authorization)).
+**Checking a permission inside Identity:** controllers carry `[HasPermission("…")]`. The handler reads `sub` from the token and `{tenantId}` from the route, and asks `IPermissionFacade` → `IPermissionService` whether that member's role grants the permission. No cache: one query per check (see [architecture: Authorization](../../architecture.md#authorization)).
 
 **Checking a permission from a Quorum service** (decision 3): on every request, the service forwards the user's access token to `GET /api/v1/tenants/{tenantId}/me/permissions` and checks the returned codes. The same endpoint lets the SPA hide buttons the user can't use. There's no caching for now. Caching (Redis, cleared when roles or memberships change) comes later.
 
