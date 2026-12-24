@@ -82,7 +82,7 @@ Coding & Execution Rules:
 
 ## Running locally
 
-**Prerequisites:** .NET 10 SDK, PostgreSQL on `localhost:5432` (user `postgres`, password `postgres`), and Docker for the tests (Testcontainers).
+**Prerequisites:** .NET 10 SDK, PostgreSQL on `localhost:5432` (user `postgres`; its password goes in the connection string in `src/Qpi.Api/appsettings.Development.json`), and Docker for the tests (Testcontainers).
 
 1. Create `src/Qpi.Api/appsettings.Local.json` (git-ignored) with an RSA signing key and the platform admins:
 
