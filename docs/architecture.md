@@ -381,7 +381,12 @@ The database schema is changed by one thing only: **`Qpi.MigrationsRunner`**, a 
 
 ## API documentation
 
-The API documentation is generated from the code and must be complete; the rules are in the README's "API documentation" section. In short: XML doc comments on every endpoint, response, DTO and property in `Qpi.Facade.Contracts` and `Qpi.Facade.Controllers` (missing ones fail the build); `src/Qpi.Api/Setup/OpenApiSetup.cs` adds the pipeline's shared responses (`401`, `403`, `404`, `429`) and the Bearer scheme; `ApiDocsTests` fail if the generated document lacks a description. It's served at `/openapi/v1.json` and `/docs` outside Production.
+**The API documentation must be created and kept up to date with every change to the API.** It's generated from the code, so documenting the code is documenting the API. It's served at `/openapi/v1.json`, with the Scalar UI at `/docs`, in every environment except Production.
+
+- **Every endpoint** (controllers in `Qpi.Facade.Controllers`) has XML doc comments: `<summary>`, `<remarks>` where useful, `<param>` for each parameter, and one `<response code="...">` for each status code it can return, with a matching `[ProducesResponseType<T>]` (or `[ProducesResponseType<ProblemDetails>(code, "application/problem+json")]` for errors). Actions with a body declare `[Consumes("application/json")]`; controllers don't declare `[Produces]`.
+- **Every DTO and property** (`Qpi.Facade.Contracts`) has a `<summary>` and a `<param>` per property, including its rules (lengths, allowed values) and when it can be `null`.
+- **Every error** an endpoint returns is listed with its status code and what causes it. Responses that come from the pipeline (`401` no token, `404` not a member of `{tenantId}`, `403` missing permission, `429` rate limit) and the Bearer scheme are added automatically by `src/Qpi.Api/Setup/OpenApiSetup.cs`, so actions don't repeat them.
+- **It's enforced:** `Qpi.Facade.Contracts` and `Qpi.Facade.Controllers` build with `GenerateDocumentationFile`, so an undocumented public type or member fails the build, and `ApiDocsTests` (`Qpi.Facade.Tests`) fail if any operation, response, parameter or DTO property in the generated document has no description.
 
 ## Conventions taken from the README
 
