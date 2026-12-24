@@ -40,19 +40,47 @@ internal sealed class AuthService(
         }
 
         // A new family per login (F-003); stored in the same save as the reset counter.
-        var (refreshToken, hash) = RefreshTokenValues.Generate();
-        db.RefreshTokens.Add(new RefreshToken
-        {
-            Id = Guid.CreateVersion7(),
-            UserId = user.Id,
-            TokenHash = hash,
-            FamilyId = Guid.CreateVersion7(),
-            CreatedAt = now,
-            ExpiresAt = now + TokenLifetimes.RefreshToken,
-        });
+        var (refreshToken, entity) = RefreshTokenRules.Issue(user.Id, Guid.CreateVersion7(), now);
+        db.RefreshTokens.Add(entity);
         await SaveUserAsync(user, LockoutRules.RecordSuccess, ct);
 
         return new LoginResult(accessTokens.Issue(user.Id), refreshToken, accessTokens.ExpiresInSeconds);
+    }
+
+    public async Task<LoginResult> RefreshAsync(string refreshToken, CancellationToken ct)
+    {
+        if (RefreshTokenValues.TryHash(refreshToken) is not { } hash)
+            throw new InvalidRefreshTokenException();
+
+        // F-003 refresh flow: one local transaction. The row lock makes a parallel refresh with the same token wait,
+        // then see it consumed (reuse), so at most one of them succeeds (AC 5).
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var token = (await db.RefreshTokens
+            .FromSql($"SELECT * FROM identity.refresh_tokens WHERE token_hash = {hash} FOR UPDATE")
+            .ToListAsync(ct)).SingleOrDefault()
+            ?? throw new InvalidRefreshTokenException();
+
+        var now = clock.GetUtcNow();
+        switch (RefreshTokenRules.StateOf(token, now))
+        {
+            case RefreshTokenState.Consumed:
+                // Reuse: revoke the whole family, the legitimate client's newest token included (AC 2).
+                await db.RefreshTokens
+                    .Where(t => t.FamilyId == token.FamilyId && t.RevokedAt == null)
+                    .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
+                await transaction.CommitAsync(ct);
+                throw new InvalidRefreshTokenException();
+            case RefreshTokenState.Revoked or RefreshTokenState.Expired:
+                throw new InvalidRefreshTokenException();
+        }
+
+        token.ConsumedAt = now;
+        var (newToken, entity) = RefreshTokenRules.Issue(token.UserId, token.FamilyId, now);
+        db.RefreshTokens.Add(entity);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return new LoginResult(accessTokens.Issue(token.UserId), newToken, accessTokens.ExpiresInSeconds);
     }
 
     public async Task LogoutAsync(Guid userId, string refreshToken, CancellationToken ct)
@@ -60,10 +88,12 @@ internal sealed class AuthService(
         if (RefreshTokenValues.TryHash(refreshToken) is not { } hash)
             return;
 
-        // Only the caller's own token (sub); already revoked ones keep their first revocation time.
+        // Only the caller's own, still valid token (sub). Already revoked ones keep their first revocation time;
+        // consumed or expired ones can't be used anyway (F-003).
         var now = clock.GetUtcNow();
         await db.RefreshTokens
-            .Where(t => t.TokenHash == hash && t.UserId == userId && t.RevokedAt == null)
+            .Where(t => t.TokenHash == hash && t.UserId == userId
+                && t.ConsumedAt == null && t.RevokedAt == null && t.ExpiresAt > now)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
     }
 
